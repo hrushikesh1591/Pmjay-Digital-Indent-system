@@ -140,7 +140,10 @@ try {
         $in = json_in();
         $name = trim((string)($in['item_name'] ?? ''));
         if ($name === '') json_out(['error' => 'item_name is required'], 400);
-        $stmt = $pdo->prepare('INSERT INTO master_items (item_name, category, unit, mrp, approx_rate, is_returnable, is_mou_covered, source) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
+        $pendingSup = !empty($in['pending_supplier_naming']);
+        $isActive = $pendingSup ? 0 : 1;
+        $source = $pendingSup ? 'Resident Custom (Pending Supplier)' : 'Added via Portal';
+        $stmt = $pdo->prepare('INSERT INTO master_items (item_name, category, unit, mrp, approx_rate, is_returnable, is_mou_covered, source, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
         $stmt->execute([
             $name,
             trim((string)($in['category'] ?? 'Surgical')),
@@ -149,10 +152,11 @@ try {
             $in['approx_rate'] !== null && $in['approx_rate'] !== '' ? (float)$in['approx_rate'] : null,
             isset($in['is_returnable']) ? ((int)$in['is_returnable'] ? 1 : 0) : 1,
             isset($in['is_mou_covered']) ? ((int)$in['is_mou_covered'] ? 1 : 0) : 0,
-            'Added via Portal',
+            $source,
+            $isActive,
         ]);
         $newId = (int)$pdo->lastInsertId();
-        $row = $pdo->query("SELECT id, item_name, category, unit, mrp, approx_rate, is_returnable, is_mou_covered, source FROM master_items WHERE id = $newId")->fetch();
+        $row = $pdo->query("SELECT id, item_name, category, unit, mrp, approx_rate, is_returnable, is_mou_covered, source, is_active FROM master_items WHERE id = $newId")->fetch();
         json_out(['item' => $row], 201);
     }
 
@@ -204,8 +208,8 @@ try {
         ]);
         $indentId = (int)$pdo->lastInsertId();
 
-        $itemLookup = $pdo->prepare('SELECT id, item_name, unit, approx_rate, is_returnable, is_mou_covered FROM master_items WHERE id = ?');
-        $liInsert = $pdo->prepare('INSERT INTO indent_line_items (indent_id, item_id, item_name_snapshot, unit_snapshot, rate_snapshot, patient_charge_rate, is_returnable, is_mou_covered, doctor_id, qty_requested, qty_issued, qty_returned, net_used, is_addon) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, 0, 0)');
+        $itemLookup = $pdo->prepare('SELECT id, item_name, unit, approx_rate, is_returnable, is_mou_covered, is_active FROM master_items WHERE id = ?');
+        $liInsert = $pdo->prepare('INSERT INTO indent_line_items (indent_id, item_id, item_name_snapshot, unit_snapshot, rate_snapshot, patient_charge_rate, is_returnable, is_mou_covered, doctor_id, qty_requested, qty_issued, qty_returned, net_used, is_addon, needs_supplier_naming) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, 0, 0, ?)');
         foreach ($items as $it) {
             $itemId = (int)($it['item_id'] ?? 0);
             $qty = max(1, (int)($it['qty'] ?? 1));
@@ -213,7 +217,8 @@ try {
             $m = $itemLookup->fetch();
             if ($m) {
                 $pRate = calc_patient_charge_rate($ptype, (int)$m['is_mou_covered'], $m['approx_rate'] !== null ? (float)$m['approx_rate'] : null);
-                $liInsert->execute([$indentId, $m['id'], $m['item_name'], $m['unit'], $m['approx_rate'], $pRate, $m['is_returnable'], $m['is_mou_covered'], $docId, $qty]);
+                $needsNaming = ((int)$m['is_active'] === 0) ? 1 : 0;
+                $liInsert->execute([$indentId, $m['id'], $m['item_name'], $m['unit'], $m['approx_rate'], $pRate, $m['is_returnable'], $m['is_mou_covered'], $docId, $qty, $needsNaming]);
             }
         }
         add_audit($pdo, $indentId, 'Doctor', $doc['name'], 'INDENT_CREATED', "Created $ptype indent $code for UHID $uhid");
@@ -252,6 +257,7 @@ try {
         if ($method === 'POST' && $action === 'issue') {
             $issuedMap = $in['issued_qtys'] ?? [];
             $remarksMap = $in['remarks'] ?? [];
+            $tradeNames = $in['trade_names'] ?? [];
             $challanNo = $indent['challan_no'] ?: ('CH-' . date('Ymd') . '-' . strtoupper(substr(bin2hex(random_bytes(2)), 0, 4)));
             $upd = $pdo->prepare('UPDATE indent_line_items SET qty_issued = ?, net_used = GREATEST(0, ? - qty_returned), supplier_remark = ? WHERE id = ? AND indent_id = ?');
             foreach ($indent['line_items'] as $li) {
@@ -260,6 +266,15 @@ try {
                 $rem = trim((string)($remarksMap[$lid] ?? ''));
                 if ($qIss < (int)$li['qty_requested'] && $rem === '') {
                     $rem = $qIss > 0 ? "$qIss only (partial)" : 'Out of stock';
+                }
+                if (!empty($tradeNames[$lid]) && !empty($li['needs_supplier_naming'])) {
+                    $tn = $tradeNames[$lid];
+                    $oName = trim((string)($tn['item_name'] ?? '')) ?: $li['item_name_snapshot'];
+                    $oUnit = trim((string)($tn['unit'] ?? '')) ?: $li['unit_snapshot'];
+                    $oRate = ($tn['approx_rate'] ?? '') !== '' ? (float)$tn['approx_rate'] : ($li['rate_snapshot'] !== null ? (float)$li['rate_snapshot'] : null);
+                    $pRate = calc_patient_charge_rate($indent['patient_type'], (int)$li['is_mou_covered'], $oRate);
+                    $pdo->prepare("UPDATE master_items SET item_name = ?, unit = ?, approx_rate = ?, is_active = 1, source = 'Supplier Verified' WHERE id = ?")->execute([$oName, $oUnit, $oRate, (int)$li['item_id']]);
+                    $pdo->prepare('UPDATE indent_line_items SET item_name_snapshot = ?, unit_snapshot = ?, rate_snapshot = ?, patient_charge_rate = ?, needs_supplier_naming = 0 WHERE id = ?')->execute([$oName, $oUnit, $oRate, $pRate, (int)$li['id']]);
                 }
                 $upd->execute([$qIss, $qIss, $rem, (int)$li['id'], $indentId]);
             }

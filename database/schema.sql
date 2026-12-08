@@ -86,6 +86,7 @@ CREATE TABLE IF NOT EXISTS indent_line_items (
   qty_returned INT NOT NULL DEFAULT 0,
   net_used INT NOT NULL DEFAULT 0,
   is_addon TINYINT(1) NOT NULL DEFAULT 0,
+  needs_supplier_naming TINYINT(1) NOT NULL DEFAULT 0,
   supplier_remark VARCHAR(160) NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (indent_id) REFERENCES patient_indents(id) ON DELETE CASCADE,

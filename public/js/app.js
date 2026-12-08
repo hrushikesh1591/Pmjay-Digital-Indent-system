@@ -773,16 +773,23 @@ function closeModal() {
 $('#modal-close').addEventListener('click', closeModal);
 
 $('#btn-open-quick-item').addEventListener('click', () => {
-  openModal('Add New Item to Catalog', `
+  openModal('Add New Item (Sent to Supplier for Trade Name)', `
     <div class="space-y-3">
+      <p class="text-xs text-slate-500 bg-sky-50 border border-sky-200 rounded-xl p-2.5">
+        Enter the item description &amp; qty. It is added to your current indent right away—the Supplier will set the exact trade name &amp; rate on the Challan and save it to the Master List.
+      </p>
       <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">Item Name *</label>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Item Description / Generic Name *</label>
         <input id="new-item-name" type="text" autocapitalize="words" placeholder="e.g. Titanium Miniplate 4-hole" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm capitalize" />
       </div>
-      <div class="grid grid-cols-2 gap-3">
+      <div class="grid grid-cols-3 gap-2">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Qty</label>
+          <input id="new-item-qty" type="number" min="1" value="1" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-center" />
+        </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Category</label>
-          <select id="new-item-cat" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+          <select id="new-item-cat" class="w-full rounded-xl border border-slate-300 px-2 py-2 text-sm bg-white">
             <option value="Surgical">Surgical</option>
             <option value="Suture">Suture</option>
             <option value="Medication">Medication</option>
@@ -793,20 +800,11 @@ $('#btn-open-quick-item').addEventListener('click', () => {
           <label class="block text-xs font-semibold text-slate-600 mb-1">Unit</label>
           <input id="new-item-unit" type="text" value="Pc" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
         </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Approx Pt. Rate (₹)</label>
-          <input id="new-item-rate" type="number" step="0.01" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-        </div>
-        <div class="flex items-end pb-2">
-          <label class="flex items-center gap-2 text-xs font-semibold text-slate-700">
-            <input id="new-item-ret" type="checkbox" checked /> Returnable
-          </label>
-        </div>
       </div>
-      <label class="flex items-center gap-2 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl p-2.5">
-        <input id="new-item-mou" type="checkbox" /> Covered under PM-JAY MOU (Free ₹0 for PM-JAY)
+      <label class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+        <input id="new-item-ret" type="checkbox" checked /> Returnable if unused
       </label>
-      <button id="btn-save-new-item" class="w-full py-2.5 rounded-xl bg-teal-600 text-white font-bold text-sm">Save Item</button>
+      <button id="btn-save-new-item" class="w-full py-2.5 rounded-xl bg-teal-600 text-white font-bold text-sm">Add to Current Indent</button>
     </div>
   `);
   $('#btn-save-new-item').addEventListener('click', async () => {
@@ -817,16 +815,15 @@ $('#btn-open-quick-item').addEventListener('click', () => {
           item_name: capitalizeFirst($('#new-item-name').value),
           category: $('#new-item-cat').value,
           unit: capitalizeFirst($('#new-item-unit').value || 'Pc'),
-          approx_rate: $('#new-item-rate').value,
           is_returnable: $('#new-item-ret').checked,
-          is_mou_covered: $('#new-item-mou').checked,
+          is_mou_covered: false,
+          pending_supplier_naming: true,
         }),
       });
-      state.items.push(res.item);
-      renderItemDatalist();
-      renderCatalogTable();
+      const qty = Math.max(1, Number($('#new-item-qty').value) || 1);
+      addItemToDraft(res.item, qty);
       closeModal();
-      showToast(`Added "${res.item.item_name}"`);
+      showToast(`Added "${res.item.item_name}" (Supplier will verify trade name)`);
     } catch (e) {
       showToast(e.message, true);
     }
@@ -1062,17 +1059,29 @@ function renderSupplierPortal() {
 
       <div class="space-y-2">
         ${ind.line_items.map((li) => `
-          <div class="flex flex-wrap items-center justify-between gap-2 border border-slate-100 rounded-xl p-2.5 bg-slate-50/50">
-            <div class="min-w-[180px] flex-1">
-              <div class="text-sm font-semibold text-slate-900">${li.item_name_snapshot} <span class="text-xs font-normal text-slate-400">(${li.unit_snapshot})</span></div>
-              <div class="text-xs text-slate-500">Req: <strong>${li.qty_requested}</strong> • Issued: <strong>${li.qty_issued}</strong> • Ret: <strong>${li.qty_returned}</strong> • Net: <strong>${li.net_used}</strong></div>
-            </div>
-            ${ind.status === 'Pending' ? `
-              <div class="flex flex-wrap items-center gap-2">
-                <input type="number" min="0" max="${li.qty_requested}" value="${li.qty_issued || li.qty_requested}" data-ind="${ind.id}" data-lid="${li.id}" class="sup-iss-inp w-16 text-center border border-slate-300 rounded-lg py-1 text-sm font-bold bg-white" />
-                <input type="text" placeholder="Remark (e.g. 1 only)" value="${li.supplier_remark || ''}" data-ind="${ind.id}" data-lid="${li.id}" class="sup-rem-inp w-36 border border-slate-300 rounded-lg px-2 py-1 text-xs bg-white" />
+          <div class="flex flex-col gap-2 border ${li.needs_supplier_naming ? 'border-amber-300 bg-amber-50/60' : 'border-slate-100 bg-slate-50/50'} rounded-xl p-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-[180px] flex-1">
+                <div class="text-sm font-semibold text-slate-900">
+                  ${li.item_name_snapshot} <span class="text-xs font-normal text-slate-400">(${li.unit_snapshot})</span>
+                  ${li.needs_supplier_naming ? '<span class="ml-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-200 text-amber-950">New Item — Set Trade Name</span>' : ''}
+                </div>
+                <div class="text-xs text-slate-500">Req: <strong>${li.qty_requested}</strong> • Issued: <strong>${li.qty_issued}</strong> • Ret: <strong>${li.qty_returned}</strong> • Net: <strong>${li.net_used}</strong></div>
               </div>
-            ` : `<span class="text-xs text-slate-600">${li.supplier_remark || ''}</span>`}
+              ${ind.status === 'Pending' ? `
+                <div class="flex flex-wrap items-center gap-2">
+                  <input type="number" min="0" max="${li.qty_requested}" value="${li.qty_issued || li.qty_requested}" data-ind="${ind.id}" data-lid="${li.id}" class="sup-iss-inp w-16 text-center border border-slate-300 rounded-lg py-1 text-sm font-bold bg-white" />
+                  <input type="text" placeholder="Remark (e.g. 1 only)" value="${li.supplier_remark || ''}" data-ind="${ind.id}" data-lid="${li.id}" class="sup-rem-inp w-36 border border-slate-300 rounded-lg px-2 py-1 text-xs bg-white" />
+                </div>
+              ` : `<span class="text-xs text-slate-600">${li.supplier_remark || ''}</span>`}
+            </div>
+            ${ind.status === 'Pending' && li.needs_supplier_naming ? `
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-1 border-t border-amber-200">
+                <input type="text" value="${li.item_name_snapshot}" placeholder="Official Trade Name *" data-ind="${ind.id}" data-lid="${li.id}" class="sup-tn-name sm:col-span-2 rounded-lg border border-amber-300 px-2.5 py-1.5 text-xs bg-white font-semibold" />
+                <input type="text" value="${li.unit_snapshot}" placeholder="Unit" data-ind="${ind.id}" data-lid="${li.id}" class="sup-tn-unit rounded-lg border border-amber-300 px-2.5 py-1.5 text-xs bg-white" />
+                <input type="number" step="0.01" value="${li.rate_snapshot ?? ''}" placeholder="Pt. Rate (₹)" data-ind="${ind.id}" data-lid="${li.id}" class="sup-tn-rate rounded-lg border border-amber-300 px-2.5 py-1.5 text-xs bg-white" />
+              </div>
+            ` : ''}
           </div>
         `).join('')}
       </div>
@@ -1101,13 +1110,22 @@ function renderSupplierPortal() {
 window.supplierIssue = async function supplierIssue(indentId) {
   const issued_qtys = {};
   const remarks = {};
+  const trade_names = {};
   $$(`.sup-iss-inp[data-ind="${indentId}"]`).forEach((inp) => { issued_qtys[inp.dataset.lid] = Number(inp.value) || 0; });
   $$(`.sup-rem-inp[data-ind="${indentId}"]`).forEach((inp) => { remarks[inp.dataset.lid] = inp.value.trim(); });
+  $$(`.sup-tn-name[data-ind="${indentId}"]`).forEach((inp) => {
+    const lid = inp.dataset.lid;
+    trade_names[lid] = {
+      item_name: capitalizeFirst(inp.value),
+      unit: capitalizeFirst($(`.sup-tn-unit[data-ind="${indentId}"][data-lid="${lid}"]`)?.value || 'Pc'),
+      approx_rate: $(`.sup-tn-rate[data-ind="${indentId}"][data-lid="${lid}"]`)?.value || '',
+    };
+  });
   const res = await api(`/api/indents/${indentId}/issue`, {
     method: 'POST',
-    body: JSON.stringify({ issued_qtys, remarks }),
+    body: JSON.stringify({ issued_qtys, remarks, trade_names }),
   });
-  await loadIndents();
+  await bootstrap();
   showToast(`Issued via Challan ${res.indent.challan_no}`);
 };
 

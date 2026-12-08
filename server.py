@@ -132,6 +132,7 @@ def init_db():
             qty_returned INTEGER NOT NULL DEFAULT 0,
             net_used INTEGER NOT NULL DEFAULT 0,
             is_addon INTEGER NOT NULL DEFAULT 0,
+            needs_supplier_naming INTEGER NOT NULL DEFAULT 0,
             supplier_remark TEXT NULL,
             created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
             FOREIGN KEY (indent_id) REFERENCES patient_indents(id) ON DELETE CASCADE,
@@ -163,6 +164,7 @@ def init_db():
     ensure_column(conn, "patient_indents", "allergies", "TEXT NULL")
     ensure_column(conn, "indent_line_items", "patient_charge_rate", "REAL NULL")
     ensure_column(conn, "indent_line_items", "is_mou_covered", "INTEGER NOT NULL DEFAULT 1")
+    ensure_column(conn, "indent_line_items", "needs_supplier_naming", "INTEGER NOT NULL DEFAULT 0")
     ensure_column(conn, "indent_line_items", "supplier_remark", "TEXT NULL")
 
     if cur.execute("SELECT COUNT(*) FROM doctors").fetchone()[0] == 0:
@@ -415,12 +417,15 @@ class IndentHandler(BaseHTTPRequestHandler):
                 rate = float(data["approx_rate"]) if data.get("approx_rate") not in (None, "") else None
                 ret = 1 if data.get("is_returnable", True) else 0
                 mou = 1 if data.get("is_mou_covered", False) else 0
+                pending_sup = bool(data.get("pending_supplier_naming", False))
+                is_active = 0 if pending_sup else 1
+                source = "Resident Custom (Pending Supplier)" if pending_sup else "Added via Portal"
                 cur = conn.execute(
-                    "INSERT INTO master_items (item_name, category, unit, mrp, approx_rate, is_returnable, is_mou_covered, source) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                    (name, str(data.get("category", "Surgical")).strip(), str(data.get("unit", "Pc")).strip(), mrp, rate, ret, mou, "Added via Portal"),
+                    "INSERT INTO master_items (item_name, category, unit, mrp, approx_rate, is_returnable, is_mou_covered, source, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    (name, str(data.get("category", "Surgical")).strip(), str(data.get("unit", "Pc")).strip(), mrp, rate, ret, mou, source, is_active),
                 )
                 conn.commit()
-                row = dict(conn.execute("SELECT id, item_name, category, unit, mrp, approx_rate, is_returnable, is_mou_covered, source FROM master_items WHERE id = ?", (cur.lastrowid,)).fetchone())
+                row = dict(conn.execute("SELECT id, item_name, category, unit, mrp, approx_rate, is_returnable, is_mou_covered, source, is_active FROM master_items WHERE id = ?", (cur.lastrowid,)).fetchone())
                 return self._send_json({"item": row}, 201)
 
             if path == "/api/indents":
@@ -460,14 +465,15 @@ class IndentHandler(BaseHTTPRequestHandler):
                 )
                 indent_id = cur.lastrowid
                 for it in items:
-                    m = conn.execute("SELECT id, item_name, unit, approx_rate, is_returnable, is_mou_covered FROM master_items WHERE id = ?", (int(it.get("item_id", 0)),)).fetchone()
+                    m = conn.execute("SELECT id, item_name, unit, approx_rate, is_returnable, is_mou_covered, is_active FROM master_items WHERE id = ?", (int(it.get("item_id", 0)),)).fetchone()
                     if m:
                         p_rate = calc_patient_charge_rate(ptype, m["is_mou_covered"], m["approx_rate"])
+                        needs_naming = 1 if m["is_active"] == 0 else 0
                         conn.execute(
                             """INSERT INTO indent_line_items
-                               (indent_id, item_id, item_name_snapshot, unit_snapshot, rate_snapshot, patient_charge_rate, is_returnable, is_mou_covered, doctor_id, qty_requested, qty_issued, qty_returned, net_used, is_addon)
-                               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, 0, 0)""",
-                            (indent_id, m["id"], m["item_name"], m["unit"], m["approx_rate"], p_rate, m["is_returnable"], m["is_mou_covered"], doc_id, max(1, int(it.get("qty", 1)))),
+                               (indent_id, item_id, item_name_snapshot, unit_snapshot, rate_snapshot, patient_charge_rate, is_returnable, is_mou_covered, doctor_id, qty_requested, qty_issued, qty_returned, net_used, is_addon, needs_supplier_naming)
+                               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, 0, 0, ?)""",
+                            (indent_id, m["id"], m["item_name"], m["unit"], m["approx_rate"], p_rate, m["is_returnable"], m["is_mou_covered"], doc_id, max(1, int(it.get("qty", 1))), needs_naming),
                         )
                 add_audit(conn, indent_id, "Doctor", doc["name"], "INDENT_CREATED", f"Created {ptype} indent {code} for UHID {uhid}")
                 conn.commit()
@@ -502,6 +508,7 @@ class IndentHandler(BaseHTTPRequestHandler):
                 if action == "issue":
                     issued_map = data.get("issued_qtys", {})
                     remarks_map = data.get("remarks", {})
+                    trade_names = data.get("trade_names", {})
                     challan_no = indent.get("challan_no") or f"CH-{datetime.now().strftime('%Y%m%d')}-{secrets.token_hex(2).upper()}"
                     for li in indent["line_items"]:
                         lid = str(li["id"])
@@ -510,6 +517,23 @@ class IndentHandler(BaseHTTPRequestHandler):
                         if q_iss < li["qty_requested"] and not rem:
                             rem = f"{q_iss} only (partial)" if q_iss > 0 else "Out of stock"
                         net = max(0, q_iss - li["qty_returned"])
+
+                        # If supplier provided official trade name for a custom resident item, promote it to master_items
+                        tn = trade_names.get(lid)
+                        if tn and li.get("needs_supplier_naming"):
+                            official_name = str(tn.get("item_name", "")).strip() or li["item_name_snapshot"]
+                            official_unit = str(tn.get("unit", "")).strip() or li["unit_snapshot"]
+                            official_rate = float(tn["approx_rate"]) if tn.get("approx_rate") not in (None, "") else li["rate_snapshot"]
+                            p_rate = calc_patient_charge_rate(indent["patient_type"], li["is_mou_covered"], official_rate)
+                            conn.execute(
+                                "UPDATE master_items SET item_name = ?, unit = ?, approx_rate = ?, is_active = 1, source = 'Supplier Verified' WHERE id = ?",
+                                (official_name, official_unit, official_rate, li["item_id"]),
+                            )
+                            conn.execute(
+                                "UPDATE indent_line_items SET item_name_snapshot = ?, unit_snapshot = ?, rate_snapshot = ?, patient_charge_rate = ?, needs_supplier_naming = 0 WHERE id = ?",
+                                (official_name, official_unit, official_rate, p_rate, li["id"]),
+                            )
+
                         conn.execute("UPDATE indent_line_items SET qty_issued = ?, net_used = ?, supplier_remark = ? WHERE id = ?", (q_iss, net, rem, li["id"]))
                     conn.execute(
                         "UPDATE patient_indents SET status = 'Issued', challan_no = ?, issued_at = datetime('now', 'localtime') WHERE id = ?",
