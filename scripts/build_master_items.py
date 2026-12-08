@@ -129,6 +129,7 @@ def main():
             "mrp": mrp,
             "approx_rate": rate,
             "is_returnable": ret,
+            "is_mou_covered": False,
             "source": "Rate Quotation Photo (05.12.2025)",
         }
 
@@ -154,6 +155,7 @@ def main():
             if rate_val is not None:
                 items_by_key[key]["approx_rate"] = rate_val
             items_by_key[key]["source"] += " + Excel (01.07.2026)"
+            items_by_key[key]["is_mou_covered"] = True
         else:
             cat, unit, ret = infer_category_and_unit(name)
             items_by_key[key] = {
@@ -163,6 +165,7 @@ def main():
                 "mrp": mrp_val,
                 "approx_rate": rate_val,
                 "is_returnable": ret,
+                "is_mou_covered": True,
                 "source": "Excel Quotation (01.07.2026)",
             }
 
@@ -177,7 +180,7 @@ def main():
     with open(DATA_DIR / "master_items.csv", "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(
             f,
-            fieldnames=["id", "item_name", "category", "unit", "mrp", "approx_rate", "is_returnable", "source"],
+            fieldnames=["id", "item_name", "category", "unit", "mrp", "approx_rate", "is_returnable", "is_mou_covered", "source"],
         )
         writer.writeheader()
         writer.writerows(catalog)

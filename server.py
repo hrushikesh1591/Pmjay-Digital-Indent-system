@@ -178,7 +178,7 @@ def init_db():
         for it in items:
             cur.execute(
                 "INSERT INTO master_items (id, item_name, category, unit, mrp, approx_rate, is_returnable, is_mou_covered, source) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                (it["id"], it["item_name"], it["category"], it["unit"], it["mrp"], it["approx_rate"], 1 if it["is_returnable"] else 0, 1, it["source"]),
+                (it["id"], it["item_name"], it["category"], it["unit"], it["mrp"], it["approx_rate"], 1 if it["is_returnable"] else 0, 1 if it.get("is_mou_covered") else 0, it["source"]),
             )
 
     if cur.execute("SELECT COUNT(*) FROM surgery_kits").fetchone()[0] == 0:

@@ -7,6 +7,7 @@
     "mrp": 584.0,
     "approx_rate": 323.0,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -17,6 +18,7 @@
     "mrp": 1260.0,
     "approx_rate": 297.0,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -27,6 +29,7 @@
     "mrp": null,
     "approx_rate": null,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -37,6 +40,7 @@
     "mrp": 1620.0,
     "approx_rate": 552.0,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -47,6 +51,7 @@
     "mrp": 200.0,
     "approx_rate": 102.0,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -57,6 +62,7 @@
     "mrp": 135.0,
     "approx_rate": 68.0,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -67,6 +73,7 @@
     "mrp": 369.0,
     "approx_rate": 153.0,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -77,6 +84,7 @@
     "mrp": 213.0,
     "approx_rate": 72.0,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -87,6 +95,7 @@
     "mrp": 272.0,
     "approx_rate": 231.0,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -97,6 +106,7 @@
     "mrp": 628.0,
     "approx_rate": 533.8,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -107,6 +117,7 @@
     "mrp": 708.0,
     "approx_rate": 601.8,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -117,6 +128,7 @@
     "mrp": 1002.0,
     "approx_rate": 851.7,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -127,6 +139,7 @@
     "mrp": 1020.0,
     "approx_rate": 867.0,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -137,6 +150,7 @@
     "mrp": 592.0,
     "approx_rate": 465.0,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -147,6 +161,7 @@
     "mrp": 302.0,
     "approx_rate": 256.7,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -157,6 +172,7 @@
     "mrp": 222.0,
     "approx_rate": 188.7,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -167,6 +183,7 @@
     "mrp": 433.0,
     "approx_rate": 368.05,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -177,6 +194,7 @@
     "mrp": 356.0,
     "approx_rate": 301.0,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -187,6 +205,7 @@
     "mrp": null,
     "approx_rate": null,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -197,6 +216,7 @@
     "mrp": 427.0,
     "approx_rate": 362.95,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -207,6 +227,7 @@
     "mrp": 470.0,
     "approx_rate": 380.0,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -217,6 +238,7 @@
     "mrp": 470.0,
     "approx_rate": 399.5,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -227,6 +249,7 @@
     "mrp": 603.0,
     "approx_rate": 510.0,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -237,6 +260,7 @@
     "mrp": 603.0,
     "approx_rate": 485.0,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -247,6 +271,7 @@
     "mrp": 915.0,
     "approx_rate": null,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -257,6 +282,7 @@
     "mrp": 1944.0,
     "approx_rate": 1652.4,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -267,6 +293,7 @@
     "mrp": 221.0,
     "approx_rate": 187.85,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -277,6 +304,7 @@
     "mrp": null,
     "approx_rate": null,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -287,6 +315,7 @@
     "mrp": 265.31,
     "approx_rate": 224.75,
     "is_returnable": true,
+    "is_mou_covered": true,
     "source": "Rate Quotation Photo (05.12.2025) + Excel (01.07.2026)"
   },
   {
@@ -297,6 +326,7 @@
     "mrp": 514.12,
     "approx_rate": 435.0,
     "is_returnable": true,
+    "is_mou_covered": true,
     "source": "Rate Quotation Photo (05.12.2025) + Excel (01.07.2026)"
   },
   {
@@ -307,6 +337,7 @@
     "mrp": null,
     "approx_rate": null,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -317,6 +348,7 @@
     "mrp": 43.56,
     "approx_rate": 35.66,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -327,6 +359,7 @@
     "mrp": 11.59,
     "approx_rate": 9.85,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -337,6 +370,7 @@
     "mrp": 212.06,
     "approx_rate": 179.5,
     "is_returnable": true,
+    "is_mou_covered": true,
     "source": "Rate Quotation Photo (05.12.2025) + Excel (01.07.2026)"
   },
   {
@@ -347,6 +381,7 @@
     "mrp": 54.7,
     "approx_rate": 46.45,
     "is_returnable": false,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -357,6 +392,7 @@
     "mrp": 28.48,
     "approx_rate": 23.75,
     "is_returnable": true,
+    "is_mou_covered": true,
     "source": "Rate Quotation Photo (05.12.2025) + Excel (01.07.2026)"
   },
   {
@@ -367,6 +403,7 @@
     "mrp": 170.34,
     "approx_rate": 144.0,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -377,6 +414,7 @@
     "mrp": 202.22,
     "approx_rate": 170.0,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -387,6 +425,7 @@
     "mrp": 433.0,
     "approx_rate": 368.45,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -397,6 +436,7 @@
     "mrp": 12.99,
     "approx_rate": 10.91,
     "is_returnable": true,
+    "is_mou_covered": true,
     "source": "Rate Quotation Photo (05.12.2025) + Excel (01.07.2026)"
   },
   {
@@ -407,6 +447,7 @@
     "mrp": 145.0,
     "approx_rate": 123.25,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -417,6 +458,7 @@
     "mrp": 450.0,
     "approx_rate": 382.5,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -427,6 +469,7 @@
     "mrp": 511.0,
     "approx_rate": 434.0,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -437,6 +480,7 @@
     "mrp": 629.0,
     "approx_rate": 395.0,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -447,6 +491,7 @@
     "mrp": 629.0,
     "approx_rate": 323.0,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -457,6 +502,7 @@
     "mrp": 1870.0,
     "approx_rate": 1590.0,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -467,6 +513,7 @@
     "mrp": null,
     "approx_rate": null,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -477,6 +524,7 @@
     "mrp": 356.0,
     "approx_rate": 212.5,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -487,6 +535,7 @@
     "mrp": 199.0,
     "approx_rate": 169.15,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -497,6 +546,7 @@
     "mrp": 52.0,
     "approx_rate": 27.2,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -507,6 +557,7 @@
     "mrp": 47.0,
     "approx_rate": 39.95,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -517,6 +568,7 @@
     "mrp": 26.0,
     "approx_rate": 24.22,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -527,6 +579,7 @@
     "mrp": 919.8,
     "approx_rate": 785.0,
     "is_returnable": false,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -537,6 +590,7 @@
     "mrp": 541.42,
     "approx_rate": 475.0,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -547,6 +601,7 @@
     "mrp": 1630.0,
     "approx_rate": null,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -557,6 +612,7 @@
     "mrp": 2108.0,
     "approx_rate": null,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -567,6 +623,7 @@
     "mrp": 2108.0,
     "approx_rate": null,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -577,6 +634,7 @@
     "mrp": 2108.0,
     "approx_rate": null,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -587,6 +645,7 @@
     "mrp": 2209.0,
     "approx_rate": null,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -597,6 +656,7 @@
     "mrp": 2209.0,
     "approx_rate": null,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -607,6 +667,7 @@
     "mrp": 2300.0,
     "approx_rate": null,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -617,6 +678,7 @@
     "mrp": 2300.0,
     "approx_rate": null,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -627,6 +689,7 @@
     "mrp": 2300.0,
     "approx_rate": null,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -637,6 +700,7 @@
     "mrp": 2300.0,
     "approx_rate": null,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -647,6 +711,7 @@
     "mrp": 1898.0,
     "approx_rate": null,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -657,6 +722,7 @@
     "mrp": 1898.0,
     "approx_rate": null,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -667,6 +733,7 @@
     "mrp": 1898.0,
     "approx_rate": null,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -677,6 +744,7 @@
     "mrp": 368.0,
     "approx_rate": null,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -687,6 +755,7 @@
     "mrp": 338.0,
     "approx_rate": null,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -697,6 +766,7 @@
     "mrp": 322.0,
     "approx_rate": null,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -707,6 +777,7 @@
     "mrp": 1427.0,
     "approx_rate": null,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -717,6 +788,7 @@
     "mrp": 21.99,
     "approx_rate": null,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -727,6 +799,7 @@
     "mrp": 79.5,
     "approx_rate": null,
     "is_returnable": true,
+    "is_mou_covered": false,
     "source": "Rate Quotation Photo (05.12.2025)"
   },
   {
@@ -737,6 +810,7 @@
     "mrp": 98.63,
     "approx_rate": 82.85,
     "is_returnable": true,
+    "is_mou_covered": true,
     "source": "Excel Quotation (01.07.2026)"
   },
   {
@@ -747,6 +821,7 @@
     "mrp": 44.0,
     "approx_rate": 36.96,
     "is_returnable": true,
+    "is_mou_covered": true,
     "source": "Excel Quotation (01.07.2026)"
   },
   {
@@ -757,6 +832,7 @@
     "mrp": 200.63,
     "approx_rate": 169.42,
     "is_returnable": true,
+    "is_mou_covered": true,
     "source": "Excel Quotation (01.07.2026)"
   },
   {
@@ -767,6 +843,7 @@
     "mrp": 299.06,
     "approx_rate": 253.17,
     "is_returnable": true,
+    "is_mou_covered": true,
     "source": "Excel Quotation (01.07.2026)"
   },
   {
@@ -777,6 +854,7 @@
     "mrp": 64.1,
     "approx_rate": 53.84,
     "is_returnable": true,
+    "is_mou_covered": true,
     "source": "Excel Quotation (01.07.2026)"
   },
   {
@@ -787,6 +865,7 @@
     "mrp": 182.78,
     "approx_rate": 153.54,
     "is_returnable": true,
+    "is_mou_covered": true,
     "source": "Excel Quotation (01.07.2026)"
   },
   {
@@ -797,6 +876,7 @@
     "mrp": 31.17,
     "approx_rate": 26.1,
     "is_returnable": true,
+    "is_mou_covered": true,
     "source": "Excel Quotation (01.07.2026)"
   },
   {
@@ -807,6 +887,7 @@
     "mrp": 126.73,
     "approx_rate": 105.41,
     "is_returnable": true,
+    "is_mou_covered": true,
     "source": "Excel Quotation (01.07.2026)"
   },
   {
@@ -817,6 +898,7 @@
     "mrp": 242.42,
     "approx_rate": 203.63,
     "is_returnable": true,
+    "is_mou_covered": true,
     "source": "Excel Quotation (01.07.2026)"
   },
   {
@@ -827,6 +909,7 @@
     "mrp": 75.1,
     "approx_rate": 63.4,
     "is_returnable": true,
+    "is_mou_covered": true,
     "source": "Excel Quotation (01.07.2026)"
   },
   {
@@ -837,6 +920,7 @@
     "mrp": 110.63,
     "approx_rate": 92.93,
     "is_returnable": true,
+    "is_mou_covered": true,
     "source": "Excel Quotation (01.07.2026)"
   },
   {
@@ -847,6 +931,7 @@
     "mrp": 131.35,
     "approx_rate": 110.33,
     "is_returnable": true,
+    "is_mou_covered": true,
     "source": "Excel Quotation (01.07.2026)"
   },
   {
@@ -857,6 +942,7 @@
     "mrp": 92.72,
     "approx_rate": 78.3,
     "is_returnable": true,
+    "is_mou_covered": true,
     "source": "Excel Quotation (01.07.2026)"
   },
   {
@@ -867,6 +953,7 @@
     "mrp": 125.0,
     "approx_rate": 105.75,
     "is_returnable": true,
+    "is_mou_covered": true,
     "source": "Excel Quotation (01.07.2026)"
   },
   {
@@ -877,6 +964,7 @@
     "mrp": 224.16,
     "approx_rate": 188.29,
     "is_returnable": true,
+    "is_mou_covered": true,
     "source": "Excel Quotation (01.07.2026)"
   },
   {
@@ -887,6 +975,7 @@
     "mrp": 63.63,
     "approx_rate": 53.5,
     "is_returnable": true,
+    "is_mou_covered": true,
     "source": "Excel Quotation (01.07.2026)"
   },
   {
@@ -897,6 +986,7 @@
     "mrp": 8992.0,
     "approx_rate": 1720.0,
     "is_returnable": true,
+    "is_mou_covered": true,
     "source": "Excel Quotation (01.07.2026)"
   },
   {
@@ -907,6 +997,7 @@
     "mrp": 112.18,
     "approx_rate": 93.11,
     "is_returnable": true,
+    "is_mou_covered": true,
     "source": "Excel Quotation (01.07.2026)"
   },
   {
@@ -917,6 +1008,7 @@
     "mrp": 85.68,
     "approx_rate": 71.97,
     "is_returnable": true,
+    "is_mou_covered": true,
     "source": "Excel Quotation (01.07.2026)"
   },
   {
@@ -927,6 +1019,7 @@
     "mrp": 4429.69,
     "approx_rate": 420.0,
     "is_returnable": true,
+    "is_mou_covered": true,
     "source": "Excel Quotation (01.07.2026)"
   },
   {
@@ -937,6 +1030,7 @@
     "mrp": 710.76,
     "approx_rate": 304.0,
     "is_returnable": true,
+    "is_mou_covered": true,
     "source": "Excel Quotation (01.07.2026)"
   },
   {
@@ -947,6 +1041,7 @@
     "mrp": 6980.64,
     "approx_rate": 1410.0,
     "is_returnable": false,
+    "is_mou_covered": true,
     "source": "Excel Quotation (01.07.2026)"
   },
   {
@@ -957,6 +1052,7 @@
     "mrp": 52.0,
     "approx_rate": 43.68,
     "is_returnable": true,
+    "is_mou_covered": true,
     "source": "Excel Quotation (01.07.2026)"
   },
   {
@@ -967,6 +1063,7 @@
     "mrp": 25.0,
     "approx_rate": 21.0,
     "is_returnable": true,
+    "is_mou_covered": true,
     "source": "Excel Quotation (01.07.2026)"
   },
   {
@@ -977,6 +1074,7 @@
     "mrp": 50.0,
     "approx_rate": 42.1,
     "is_returnable": true,
+    "is_mou_covered": true,
     "source": "Excel Quotation (01.07.2026)"
   },
   {
@@ -987,6 +1085,7 @@
     "mrp": 137.15,
     "approx_rate": 115.9,
     "is_returnable": true,
+    "is_mou_covered": true,
     "source": "Excel Quotation (01.07.2026)"
   },
   {
@@ -997,6 +1096,7 @@
     "mrp": null,
     "approx_rate": null,
     "is_returnable": true,
+    "is_mou_covered": true,
     "source": "Excel Quotation (01.07.2026)"
   },
   {
@@ -1007,6 +1107,7 @@
     "mrp": 296.0,
     "approx_rate": 251.0,
     "is_returnable": true,
+    "is_mou_covered": true,
     "source": "Excel Quotation (01.07.2026)"
   },
   {
@@ -1017,6 +1118,7 @@
     "mrp": 297.6,
     "approx_rate": 251.6,
     "is_returnable": true,
+    "is_mou_covered": true,
     "source": "Excel Quotation (01.07.2026)"
   },
   {
@@ -1027,6 +1129,7 @@
     "mrp": 130.43,
     "approx_rate": 109.87,
     "is_returnable": true,
+    "is_mou_covered": true,
     "source": "Excel Quotation (01.07.2026)"
   }
 ]

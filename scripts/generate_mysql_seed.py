@@ -45,10 +45,11 @@ def main():
         mrp = "NULL" if it["mrp"] is None else str(it["mrp"])
         rate = "NULL" if it["approx_rate"] is None else str(it["approx_rate"])
         ret = 1 if it["is_returnable"] else 0
+        mou = 1 if it.get("is_mou_covered") else 0
         lines.append(
-            f"INSERT INTO master_items (id, item_name, category, unit, mrp, approx_rate, is_returnable, source) VALUES ("
-            f"{it['id']}, {sql_str(it['item_name'])}, {sql_str(it['category'])}, {sql_str(it['unit'])}, {mrp}, {rate}, {ret}, {sql_str(it['source'])}) "
-            f"ON DUPLICATE KEY UPDATE approx_rate=VALUES(approx_rate), mrp=VALUES(mrp);"
+            f"INSERT INTO master_items (id, item_name, category, unit, mrp, approx_rate, is_returnable, is_mou_covered, source) VALUES ("
+            f"{it['id']}, {sql_str(it['item_name'])}, {sql_str(it['category'])}, {sql_str(it['unit'])}, {mrp}, {rate}, {ret}, {mou}, {sql_str(it['source'])}) "
+            f"ON DUPLICATE KEY UPDATE approx_rate=VALUES(approx_rate), mrp=VALUES(mrp), is_mou_covered=VALUES(is_mou_covered);"
         )
 
     lines.append("")
