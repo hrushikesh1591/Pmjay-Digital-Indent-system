@@ -69,6 +69,26 @@ PHOTO_ITEMS = [
     ("5ml Luer lock syringe", "Surgical", "Pc", 26.0, 24.22, True),
     ("Inj Viscosafe (Sodium hyaluronate)", "Medication", "Syringe", 919.8, 785.0, False),
     ("Haemlock (Themiseal - 1% Feracryllium)", "Medication", "Bottle", 541.42, 475.0, True),
+    # Added from Ranchhodrai supplier invoices (08.12.2026) — duplicates excluded
+    ("8-0 Prolene (W8703)", "Suture", "Foil", 1630.0, None, True),
+    ("RAE North 6.5mm Cuffed ET Tube", "Surgical", "Pc", 2108.0, None, True),
+    ("RAE North 7.0mm Cuffed ET Tube", "Surgical", "Pc", 2108.0, None, True),
+    ("RAE North 7.5mm Cuffed ET Tube", "Surgical", "Pc", 2108.0, None, True),
+    ("Reinforced ET Tube 5.0mm Cuffed", "Surgical", "Pc", 2209.0, None, True),
+    ("Reinforced ET Tube 5.5mm Cuffed", "Surgical", "Pc", 2209.0, None, True),
+    ("Reinforced ET Tube 6.5mm Cuffed", "Surgical", "Pc", 2300.0, None, True),
+    ("Reinforced ET Tube 7.0mm Cuffed", "Surgical", "Pc", 2300.0, None, True),
+    ("Reinforced ET Tube 7.5mm Cuffed", "Surgical", "Pc", 2300.0, None, True),
+    ("Reinforced ET Tube 8.0mm Cuffed", "Surgical", "Pc", 2300.0, None, True),
+    ("Tracheostomy Tube 6.0mm Cuffed", "Surgical", "Pc", 1898.0, None, True),
+    ("Tracheostomy Tube 6.5mm Cuffed", "Surgical", "Pc", 1898.0, None, True),
+    ("Tracheostomy Tube 7.5mm Cuffed", "Surgical", "Pc", 1898.0, None, True),
+    ("Flexi Mask Adult (RMS)", "Surgical", "Pc", 368.0, None, True),
+    ("Disposable Needle 18G x 1.5\"", "Surgical", "Box", 338.0, None, True),
+    ("Power Drool / Suction Tubing (RMS)", "Surgical", "Pc", 322.0, None, True),
+    ("Micro Guard Filter (RMS)", "Surgical", "Pc", 1427.0, None, True),
+    ("Scalp Vein Set 22G (Unolock)", "Surgical", "Pc", 21.99, None, True),
+    ("Romolene Suction Catheter 14FG", "Surgical", "Pc", 79.5, None, True),
 ]
 
 # Map equivalent names between Dec 2025 photo and July 2026 Excel to avoid duplicates
