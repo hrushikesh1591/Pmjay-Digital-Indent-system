@@ -15,6 +15,10 @@ const state = {
   supplierTab: 'Pending',
   sigMode: 'with_bg',
   selectedMonth: '',
+  folderView: 'calendar', // 'calendar' | 'list'
+  calYear: new Date().getFullYear(),
+  calMonth: new Date().getMonth(), // 0-indexed
+  selectedDate: new Date().toISOString().slice(0, 10),
 };
 
 const $ = (sel) => document.querySelector(sel);
@@ -622,15 +626,98 @@ function renderTimeline(status) {
   `;
 }
 
+$('#btn-view-cal').addEventListener('click', () => {
+  state.folderView = 'calendar';
+  $('#btn-view-cal').className = 'px-2 py-1 rounded-md bg-white text-slate-900 shadow-sm';
+  $('#btn-view-list').className = 'px-2 py-1 rounded-md text-slate-500';
+  $('#folders-calendar-wrap').classList.remove('hidden');
+  renderDoctorFolders();
+});
+
+$('#btn-view-list').addEventListener('click', () => {
+  state.folderView = 'list';
+  state.selectedDate = '';
+  $('#btn-view-list').className = 'px-2 py-1 rounded-md bg-white text-slate-900 shadow-sm';
+  $('#btn-view-cal').className = 'px-2 py-1 rounded-md text-slate-500';
+  $('#folders-calendar-wrap').classList.add('hidden');
+  renderDoctorFolders();
+});
+
+$('#cal-prev-month').addEventListener('click', () => {
+  if (state.calMonth === 0) { state.calMonth = 11; state.calYear -= 1; }
+  else state.calMonth -= 1;
+  renderCalendar();
+});
+
+$('#cal-next-month').addEventListener('click', () => {
+  if (state.calMonth === 11) { state.calMonth = 0; state.calYear += 1; }
+  else state.calMonth += 1;
+  renderCalendar();
+});
+
+$('#cal-clear-date').addEventListener('click', () => {
+  state.selectedDate = '';
+  renderCalendar();
+  renderDoctorFolders();
+});
+
+function renderCalendar() {
+  const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  $('#cal-month-label').textContent = `${monthNames[state.calMonth]} ${state.calYear}`;
+  $('#cal-clear-date').classList.toggle('hidden', !state.selectedDate);
+
+  const countsByDate = {};
+  state.indents.forEach((ind) => {
+    const d = ind.indent_date || (ind.created_at || '').slice(0, 10);
+    if (d) countsByDate[d] = (countsByDate[d] || 0) + 1;
+  });
+
+  const firstDay = new Date(state.calYear, state.calMonth, 1).getDay();
+  const daysInMonth = new Date(state.calYear, state.calMonth + 1, 0).getDate();
+  const cells = [];
+  for (let i = 0; i < firstDay; i++) cells.push('<div></div>');
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const mm = String(state.calMonth + 1).padStart(2, '0');
+    const dd = String(day).padStart(2, '0');
+    const iso = `${state.calYear}-${mm}-${dd}`;
+    const cnt = countsByDate[iso] || 0;
+    const isSel = state.selectedDate === iso;
+    const cls = isSel
+      ? 'bg-teal-600 text-white border-teal-700 font-bold'
+      : cnt > 0
+        ? 'bg-white border-teal-300 text-slate-900 font-semibold hover:bg-teal-50'
+        : 'bg-white/60 border-slate-200 text-slate-400';
+    cells.push(`
+      <button type="button" onclick="selectCalendarDate('${iso}')" class="border rounded-lg py-1.5 flex flex-col items-center justify-center text-xs ${cls}">
+        <span>${day}</span>
+        ${cnt > 0 ? `<span class="text-[9px] leading-none mt-0.5 px-1 rounded-full ${isSel ? 'bg-white text-teal-800' : 'bg-teal-100 text-teal-800'}">${cnt}</span>` : '<span class="h-2.5"></span>'}
+      </button>
+    `);
+  }
+  $('#cal-grid').innerHTML = cells.join('');
+}
+
+window.selectCalendarDate = function selectCalendarDate(iso) {
+  state.selectedDate = state.selectedDate === iso ? '' : iso;
+  renderCalendar();
+  renderDoctorFolders();
+};
+
 function renderDoctorFolders() {
+  renderCalendar();
   const mobCnt = $('#mob-folder-cnt');
   if (mobCnt) mobCnt.textContent = state.indents.length;
   const container = $('#doctor-folders-list');
-  if (state.indents.length === 0) {
-    container.innerHTML = '<div class="text-center py-8 text-slate-400 text-xs">No patient folders for this month.</div>';
+  const visible = (state.folderView === 'calendar' && state.selectedDate)
+    ? state.indents.filter((i) => (i.indent_date || (i.created_at || '').slice(0, 10)) === state.selectedDate)
+    : state.indents;
+
+  if (visible.length === 0) {
+    container.innerHTML = `<div class="text-center py-6 text-slate-400 text-xs">${state.selectedDate ? `No patient folders on ${state.selectedDate}. Tap "Show All" or another date.` : 'No patient folders for this month.'}</div>`;
     return;
   }
-  container.innerHTML = state.indents.map((ind) => {
+  container.innerHTML = visible.map((ind) => {
     const isPmjay = ind.patient_type === 'PMJAY';
     const typePill = isPmjay
       ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">PM-JAY</span>'

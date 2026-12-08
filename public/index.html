@@ -210,14 +210,35 @@
           <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
               <h2 class="text-sm sm:text-base font-bold text-slate-900">Patient Folders</h2>
-              <p class="text-[11px] text-slate-500">Rx PDF, Challans, Add-ons &amp; 1-Tap Returns</p>
+              <p class="text-[11px] text-slate-500">Rx, Challans, Add-ons &amp; Returns</p>
             </div>
             <div class="flex items-center gap-1.5">
+              <div class="inline-flex rounded-lg bg-slate-100 p-0.5 text-[11px] font-bold">
+                <button id="btn-view-cal" type="button" class="px-2 py-1 rounded-md bg-white text-slate-900 shadow-sm">Calendar</button>
+                <button id="btn-view-list" type="button" class="px-2 py-1 rounded-md text-slate-500">List</button>
+              </div>
               <select id="doc-month-filter" class="rounded-lg border border-slate-300 px-2 py-1 text-xs bg-white"></select>
-              <button id="btn-refresh-doc" class="text-xs px-2.5 py-1 rounded-lg border border-slate-300">↻</button>
+              <button id="btn-refresh-doc" class="text-xs px-2 py-1 rounded-lg border border-slate-300">↻</button>
             </div>
           </div>
-          <div id="doctor-folders-list" class="space-y-3 max-h-[680px] overflow-y-auto pr-1"></div>
+
+          <!-- Mobile-Friendly Calendar Widget -->
+          <div id="folders-calendar-wrap" class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <button id="cal-prev-month" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold">&lsaquo;</button>
+              <div class="flex items-center gap-2">
+                <span id="cal-month-label" class="text-xs font-bold text-slate-800"></span>
+                <button id="cal-clear-date" type="button" class="hidden text-[11px] text-teal-700 font-bold underline">Show All</button>
+              </div>
+              <button id="cal-next-month" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold">&rsaquo;</button>
+            </div>
+            <div class="grid grid-cols-7 text-center text-[10px] font-bold text-slate-400">
+              <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+            </div>
+            <div id="cal-grid" class="grid grid-cols-7 gap-1"></div>
+          </div>
+
+          <div id="doctor-folders-list" class="space-y-3 max-h-[600px] overflow-y-auto pr-1"></div>
         </div>
       </div>
     </section>
