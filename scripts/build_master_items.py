@@ -1,0 +1,169 @@
+"""Combine Ranchhodrai Rate Quotation (Excel 01.07.2026) and Photographed Rate List (05.12.2025)
+into a single deduplicated master item catalog:
+- data/master_items.json
+- data/master_items.csv
+"""
+
+import csv
+import json
+from pathlib import Path
+import openpyxl
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = ROOT / "data"
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+# 54 items transcribed from WhatsApp Image 2026-12-03 at 12.36.57 PM.jpeg & 12.36.58 PM.jpeg
+PHOTO_ITEMS = [
+    ("Yankauer suction set", "Surgical", "Pc", 584.0, 323.0, True),
+    ("Cautery pencil", "Surgical", "Pc", 1260.0, 297.0, True),
+    ("Cautery tip cleaning pad", "Surgical", "Pc", None, None, True),
+    ("Dynaplast", "Surgical", "Roll", 1620.0, 552.0, True),
+    ("Crepe bandage", "Surgical", "Roll", 200.0, 102.0, True),
+    ("Micropore 1 inch", "Surgical", "Roll", 135.0, 68.0, True),
+    ("Micropore 3 inch", "Surgical", "Roll", 369.0, 153.0, True),
+    ("Transpore 1 inch", "Surgical", "Roll", 213.0, 72.0, True),
+    ("Tegaderm", "Surgical", "Pc", 272.0, 231.0, True),
+    ("2304 Vicryl suture", "Suture", "Foil", 628.0, 533.8, True),
+    ("2437 Vicryl suture", "Suture", "Foil", 708.0, 601.8, True),
+    ("2328 Vicryl suture", "Suture", "Foil", 1002.0, 851.7, True),
+    ("2382 Vicryl suture", "Suture", "Foil", 1020.0, 867.0, True),
+    ("2465 Vicryl suture", "Suture", "Foil", 592.0, 465.0, True),
+    ("2-0 Ethilon", "Suture", "Foil", 302.0, 256.7, True),
+    ("3-0 Ethilon", "Suture", "Foil", 222.0, 188.7, True),
+    ("4-0 Ethilon", "Suture", "Foil", 433.0, 368.05, True),
+    ("5-0 Ethilon", "Suture", "Foil", 356.0, 301.0, True),
+    ("6-0 Ethilon", "Suture", "Foil", None, None, True),
+    ("2-0 Prolene", "Suture", "Foil", 427.0, 362.95, True),
+    ("3-0 Prolene", "Suture", "Foil", 470.0, 380.0, True),
+    ("4-0 Prolene", "Suture", "Foil", 470.0, 399.5, True),
+    ("5-0 Prolene", "Suture", "Foil", 603.0, 510.0, True),
+    ("6-0 Prolene", "Suture", "Foil", 603.0, 485.0, True),
+    ("2-0 Silk suture", "Suture", "Foil", 915.0, None, True),
+    ("Surgicel", "Surgical", "Pc", 1944.0, 1652.4, True),
+    ("Bone wax", "Surgical", "Pc", 221.0, 187.85, True),
+    ("Collagen membrane", "Surgical", "Pc", None, None, True),
+    ("Tab Flammar 3D", "Medication", "Strip", None, None, True),
+    ("Tab Chymoral Forte", "Medication", "Strip", 467.8, 410.0, True),
+    ("Tab Neurek M", "Medication", "Strip", None, None, True),
+    ("Inj Dynapar 75mg", "Medication", "Amp", 43.56, 35.66, True),
+    ("Inj Dexona 8mg", "Medication", "Vial", 11.59, 9.85, True),
+    ("Inj Triamcinolone 40mg", "Medication", "Vial", 205.64, 169.0, True),
+    ("Inj Scoline (Succinylcholine)", "Medication", "Vial", 54.7, 46.45, False),
+    ("Inj Neostigmine", "Medication", "Amp", 28.0, 23.8, True),
+    ("Kenacort gel", "Medication", "Tube", 170.34, 144.0, True),
+    ("Placentrex gel", "Medication", "Tube", 202.22, 170.0, True),
+    ("Amphotericin gel", "Medication", "Tube", 433.0, 368.45, True),
+    ("Ciprofloxacin eye ointment", "Medication", "Tube", 14.4, 12.24, True),
+    ("Medimop", "Surgical", "Pack", 145.0, 123.25, True),
+    ("Gamjee roll", "Surgical", "Roll", 450.0, 382.5, True),
+    ("Epidural catheter", "Surgical", "Pc", 511.0, 434.0, True),
+    ("No. 12 suction drain", "Surgical", "Pc", 629.0, 395.0, True),
+    ("No. 8 suction drain", "Surgical", "Pc", 629.0, 323.0, True),
+    ("IOBAN", "Surgical", "Pc", 1870.0, 1590.0, True),
+    ("Ligature clips", "Surgical", "Pack", None, None, True),
+    ("Surgical scale and marker", "Surgical", "Pc", 356.0, 212.5, True),
+    ("50ml Luer lock syringe", "Surgical", "Pc", 199.0, 169.15, True),
+    ("20ml Luer lock syringe", "Surgical", "Pc", 52.0, 27.2, True),
+    ("10ml Luer lock syringe", "Surgical", "Pc", 47.0, 39.95, True),
+    ("5ml Luer lock syringe", "Surgical", "Pc", 26.0, 24.22, True),
+    ("Inj Viscosafe (Sodium hyaluronate)", "Medication", "Syringe", 919.8, 785.0, False),
+    ("Haemlock (Themiseal - 1% Feracryllium)", "Medication", "Bottle", 541.42, 475.0, True),
+]
+
+# Map equivalent names between Dec 2025 photo and July 2026 Excel to avoid duplicates
+ALIAS_MAP = {
+    "chymoral fort tab 20 pack": "Tab Chymoral Forte",
+    "flamar 3d tab": "Tab Flammar 3D",
+    "inj triamcinolone 40mg": "Inj Triamcinolone 40mg",
+    "inj neostigmine 5ml": "Inj Neostigmine",
+    "ciplox eye ointment": "Ciprofloxacin eye ointment",
+}
+
+
+def infer_category_and_unit(name: str) -> tuple[str, str, bool]:
+    low = name.lower()
+    if any(k in low for k in ["syrup", "drop", "ointment", "gel", "powder", "glycerine", "saline", "alkalizer", "peta", "pet safa"]):
+        unit = "Bottle" if ("syrup" in low or "drop" in low or "saline" in low or "alkalizer" in low) else "Tube"
+        if "powder" in low or "pet safa" in low:
+            unit = "Pack"
+        return "Medication", unit, True
+    if "inj" in low or "amphotericin" in low or "lmwx" in low:
+        return "Medication", "Vial", ("amphotericin" not in low)
+    if "tab" in low:
+        return "Medication", "Strip", True
+    if "nebulizer" in low:
+        return "Medication", "Pack", True
+    return "Medication", "Pc", True
+
+
+def main():
+    items_by_key: dict[str, dict] = {}
+
+    for name, cat, unit, mrp, rate, ret in PHOTO_ITEMS:
+        key = name.lower().strip()
+        items_by_key[key] = {
+            "item_name": name,
+            "category": cat,
+            "unit": unit,
+            "mrp": mrp,
+            "approx_rate": rate,
+            "is_returnable": ret,
+            "source": "Rate Quotation Photo (05.12.2025)",
+        }
+
+    wb = openpyxl.load_workbook(ROOT / "Ranchhodrai Rate Quotation 01.07.2026 - Three all.xlsx", data_only=True)
+    ws = wb["RMS"]
+    for r in range(18, ws.max_row + 1):
+        sr = ws.cell(r, 1).value
+        name = ws.cell(r, 2).value
+        if not name:
+            continue
+        name = str(name).strip()
+        mrp = ws.cell(r, 3).value
+        rms_rate = ws.cell(r, 4).value
+        mrp_val = round(float(mrp), 2) if isinstance(mrp, (int, float)) else None
+        rate_val = round(float(rms_rate), 2) if isinstance(rms_rate, (int, float)) else None
+
+        canonical = ALIAS_MAP.get(name.lower(), name)
+        key = canonical.lower()
+        if key in items_by_key:
+            # Update with newer 01.07.2026 Excel rates if present
+            if mrp_val is not None:
+                items_by_key[key]["mrp"] = mrp_val
+            if rate_val is not None:
+                items_by_key[key]["approx_rate"] = rate_val
+            items_by_key[key]["source"] += " + Excel (01.07.2026)"
+        else:
+            cat, unit, ret = infer_category_and_unit(name)
+            items_by_key[key] = {
+                "item_name": canonical,
+                "category": cat,
+                "unit": unit,
+                "mrp": mrp_val,
+                "approx_rate": rate_val,
+                "is_returnable": ret,
+                "source": "Excel Quotation (01.07.2026)",
+            }
+
+    catalog = []
+    for idx, item in enumerate(items_by_key.values(), start=1):
+        item_rec = {"id": idx, **item}
+        catalog.append(item_rec)
+
+    with open(DATA_DIR / "master_items.json", "w", encoding="utf-8") as f:
+        json.dump(catalog, f, indent=2)
+
+    with open(DATA_DIR / "master_items.csv", "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(
+            f,
+            fieldnames=["id", "item_name", "category", "unit", "mrp", "approx_rate", "is_returnable", "source"],
+        )
+        writer.writeheader()
+        writer.writerows(catalog)
+
+    print(f"Combined {len(catalog)} unique items into data/master_items.json and data/master_items.csv")
+
+
+if __name__ == "__main__":
+    main()

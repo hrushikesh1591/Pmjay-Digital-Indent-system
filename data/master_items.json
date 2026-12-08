@@ -1,0 +1,842 @@
+[
+  {
+    "id": 1,
+    "item_name": "Yankauer suction set",
+    "category": "Surgical",
+    "unit": "Pc",
+    "mrp": 584.0,
+    "approx_rate": 323.0,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 2,
+    "item_name": "Cautery pencil",
+    "category": "Surgical",
+    "unit": "Pc",
+    "mrp": 1260.0,
+    "approx_rate": 297.0,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 3,
+    "item_name": "Cautery tip cleaning pad",
+    "category": "Surgical",
+    "unit": "Pc",
+    "mrp": null,
+    "approx_rate": null,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 4,
+    "item_name": "Dynaplast",
+    "category": "Surgical",
+    "unit": "Roll",
+    "mrp": 1620.0,
+    "approx_rate": 552.0,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 5,
+    "item_name": "Crepe bandage",
+    "category": "Surgical",
+    "unit": "Roll",
+    "mrp": 200.0,
+    "approx_rate": 102.0,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 6,
+    "item_name": "Micropore 1 inch",
+    "category": "Surgical",
+    "unit": "Roll",
+    "mrp": 135.0,
+    "approx_rate": 68.0,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 7,
+    "item_name": "Micropore 3 inch",
+    "category": "Surgical",
+    "unit": "Roll",
+    "mrp": 369.0,
+    "approx_rate": 153.0,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 8,
+    "item_name": "Transpore 1 inch",
+    "category": "Surgical",
+    "unit": "Roll",
+    "mrp": 213.0,
+    "approx_rate": 72.0,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 9,
+    "item_name": "Tegaderm",
+    "category": "Surgical",
+    "unit": "Pc",
+    "mrp": 272.0,
+    "approx_rate": 231.0,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 10,
+    "item_name": "2304 Vicryl suture",
+    "category": "Suture",
+    "unit": "Foil",
+    "mrp": 628.0,
+    "approx_rate": 533.8,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 11,
+    "item_name": "2437 Vicryl suture",
+    "category": "Suture",
+    "unit": "Foil",
+    "mrp": 708.0,
+    "approx_rate": 601.8,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 12,
+    "item_name": "2328 Vicryl suture",
+    "category": "Suture",
+    "unit": "Foil",
+    "mrp": 1002.0,
+    "approx_rate": 851.7,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 13,
+    "item_name": "2382 Vicryl suture",
+    "category": "Suture",
+    "unit": "Foil",
+    "mrp": 1020.0,
+    "approx_rate": 867.0,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 14,
+    "item_name": "2465 Vicryl suture",
+    "category": "Suture",
+    "unit": "Foil",
+    "mrp": 592.0,
+    "approx_rate": 465.0,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 15,
+    "item_name": "2-0 Ethilon",
+    "category": "Suture",
+    "unit": "Foil",
+    "mrp": 302.0,
+    "approx_rate": 256.7,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 16,
+    "item_name": "3-0 Ethilon",
+    "category": "Suture",
+    "unit": "Foil",
+    "mrp": 222.0,
+    "approx_rate": 188.7,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 17,
+    "item_name": "4-0 Ethilon",
+    "category": "Suture",
+    "unit": "Foil",
+    "mrp": 433.0,
+    "approx_rate": 368.05,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 18,
+    "item_name": "5-0 Ethilon",
+    "category": "Suture",
+    "unit": "Foil",
+    "mrp": 356.0,
+    "approx_rate": 301.0,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 19,
+    "item_name": "6-0 Ethilon",
+    "category": "Suture",
+    "unit": "Foil",
+    "mrp": null,
+    "approx_rate": null,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 20,
+    "item_name": "2-0 Prolene",
+    "category": "Suture",
+    "unit": "Foil",
+    "mrp": 427.0,
+    "approx_rate": 362.95,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 21,
+    "item_name": "3-0 Prolene",
+    "category": "Suture",
+    "unit": "Foil",
+    "mrp": 470.0,
+    "approx_rate": 380.0,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 22,
+    "item_name": "4-0 Prolene",
+    "category": "Suture",
+    "unit": "Foil",
+    "mrp": 470.0,
+    "approx_rate": 399.5,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 23,
+    "item_name": "5-0 Prolene",
+    "category": "Suture",
+    "unit": "Foil",
+    "mrp": 603.0,
+    "approx_rate": 510.0,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 24,
+    "item_name": "6-0 Prolene",
+    "category": "Suture",
+    "unit": "Foil",
+    "mrp": 603.0,
+    "approx_rate": 485.0,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 25,
+    "item_name": "2-0 Silk suture",
+    "category": "Suture",
+    "unit": "Foil",
+    "mrp": 915.0,
+    "approx_rate": null,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 26,
+    "item_name": "Surgicel",
+    "category": "Surgical",
+    "unit": "Pc",
+    "mrp": 1944.0,
+    "approx_rate": 1652.4,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 27,
+    "item_name": "Bone wax",
+    "category": "Surgical",
+    "unit": "Pc",
+    "mrp": 221.0,
+    "approx_rate": 187.85,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 28,
+    "item_name": "Collagen membrane",
+    "category": "Surgical",
+    "unit": "Pc",
+    "mrp": null,
+    "approx_rate": null,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 29,
+    "item_name": "Tab Flammar 3D",
+    "category": "Medication",
+    "unit": "Strip",
+    "mrp": 265.31,
+    "approx_rate": 224.75,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025) + Excel (01.07.2026)"
+  },
+  {
+    "id": 30,
+    "item_name": "Tab Chymoral Forte",
+    "category": "Medication",
+    "unit": "Strip",
+    "mrp": 514.12,
+    "approx_rate": 435.0,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025) + Excel (01.07.2026)"
+  },
+  {
+    "id": 31,
+    "item_name": "Tab Neurek M",
+    "category": "Medication",
+    "unit": "Strip",
+    "mrp": null,
+    "approx_rate": null,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 32,
+    "item_name": "Inj Dynapar 75mg",
+    "category": "Medication",
+    "unit": "Amp",
+    "mrp": 43.56,
+    "approx_rate": 35.66,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 33,
+    "item_name": "Inj Dexona 8mg",
+    "category": "Medication",
+    "unit": "Vial",
+    "mrp": 11.59,
+    "approx_rate": 9.85,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 34,
+    "item_name": "Inj Triamcinolone 40mg",
+    "category": "Medication",
+    "unit": "Vial",
+    "mrp": 212.06,
+    "approx_rate": 179.5,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025) + Excel (01.07.2026)"
+  },
+  {
+    "id": 35,
+    "item_name": "Inj Scoline (Succinylcholine)",
+    "category": "Medication",
+    "unit": "Vial",
+    "mrp": 54.7,
+    "approx_rate": 46.45,
+    "is_returnable": false,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 36,
+    "item_name": "Inj Neostigmine",
+    "category": "Medication",
+    "unit": "Amp",
+    "mrp": 28.48,
+    "approx_rate": 23.75,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025) + Excel (01.07.2026)"
+  },
+  {
+    "id": 37,
+    "item_name": "Kenacort gel",
+    "category": "Medication",
+    "unit": "Tube",
+    "mrp": 170.34,
+    "approx_rate": 144.0,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 38,
+    "item_name": "Placentrex gel",
+    "category": "Medication",
+    "unit": "Tube",
+    "mrp": 202.22,
+    "approx_rate": 170.0,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 39,
+    "item_name": "Amphotericin gel",
+    "category": "Medication",
+    "unit": "Tube",
+    "mrp": 433.0,
+    "approx_rate": 368.45,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 40,
+    "item_name": "Ciprofloxacin eye ointment",
+    "category": "Medication",
+    "unit": "Tube",
+    "mrp": 12.99,
+    "approx_rate": 10.91,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025) + Excel (01.07.2026)"
+  },
+  {
+    "id": 41,
+    "item_name": "Medimop",
+    "category": "Surgical",
+    "unit": "Pack",
+    "mrp": 145.0,
+    "approx_rate": 123.25,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 42,
+    "item_name": "Gamjee roll",
+    "category": "Surgical",
+    "unit": "Roll",
+    "mrp": 450.0,
+    "approx_rate": 382.5,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 43,
+    "item_name": "Epidural catheter",
+    "category": "Surgical",
+    "unit": "Pc",
+    "mrp": 511.0,
+    "approx_rate": 434.0,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 44,
+    "item_name": "No. 12 suction drain",
+    "category": "Surgical",
+    "unit": "Pc",
+    "mrp": 629.0,
+    "approx_rate": 395.0,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 45,
+    "item_name": "No. 8 suction drain",
+    "category": "Surgical",
+    "unit": "Pc",
+    "mrp": 629.0,
+    "approx_rate": 323.0,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 46,
+    "item_name": "IOBAN",
+    "category": "Surgical",
+    "unit": "Pc",
+    "mrp": 1870.0,
+    "approx_rate": 1590.0,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 47,
+    "item_name": "Ligature clips",
+    "category": "Surgical",
+    "unit": "Pack",
+    "mrp": null,
+    "approx_rate": null,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 48,
+    "item_name": "Surgical scale and marker",
+    "category": "Surgical",
+    "unit": "Pc",
+    "mrp": 356.0,
+    "approx_rate": 212.5,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 49,
+    "item_name": "50ml Luer lock syringe",
+    "category": "Surgical",
+    "unit": "Pc",
+    "mrp": 199.0,
+    "approx_rate": 169.15,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 50,
+    "item_name": "20ml Luer lock syringe",
+    "category": "Surgical",
+    "unit": "Pc",
+    "mrp": 52.0,
+    "approx_rate": 27.2,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 51,
+    "item_name": "10ml Luer lock syringe",
+    "category": "Surgical",
+    "unit": "Pc",
+    "mrp": 47.0,
+    "approx_rate": 39.95,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 52,
+    "item_name": "5ml Luer lock syringe",
+    "category": "Surgical",
+    "unit": "Pc",
+    "mrp": 26.0,
+    "approx_rate": 24.22,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 53,
+    "item_name": "Inj Viscosafe (Sodium hyaluronate)",
+    "category": "Medication",
+    "unit": "Syringe",
+    "mrp": 919.8,
+    "approx_rate": 785.0,
+    "is_returnable": false,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 54,
+    "item_name": "Haemlock (Themiseal - 1% Feracryllium)",
+    "category": "Medication",
+    "unit": "Bottle",
+    "mrp": 541.42,
+    "approx_rate": 475.0,
+    "is_returnable": true,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 55,
+    "item_name": "Pregason M",
+    "category": "Medication",
+    "unit": "Pc",
+    "mrp": 98.63,
+    "approx_rate": 82.85,
+    "is_returnable": true,
+    "source": "Excel Quotation (01.07.2026)"
+  },
+  {
+    "id": 56,
+    "item_name": "Diominic Dca",
+    "category": "Medication",
+    "unit": "Pc",
+    "mrp": 44.0,
+    "approx_rate": 36.96,
+    "is_returnable": true,
+    "source": "Excel Quotation (01.07.2026)"
+  },
+  {
+    "id": 57,
+    "item_name": "Heam Up Syrup",
+    "category": "Medication",
+    "unit": "Bottle",
+    "mrp": 200.63,
+    "approx_rate": 169.42,
+    "is_returnable": true,
+    "source": "Excel Quotation (01.07.2026)"
+  },
+  {
+    "id": 58,
+    "item_name": "Rutoheal D Tab",
+    "category": "Medication",
+    "unit": "Strip",
+    "mrp": 299.06,
+    "approx_rate": 253.17,
+    "is_returnable": true,
+    "source": "Excel Quotation (01.07.2026)"
+  },
+  {
+    "id": 59,
+    "item_name": "Pot Klor Syrup",
+    "category": "Medication",
+    "unit": "Bottle",
+    "mrp": 64.1,
+    "approx_rate": 53.84,
+    "is_returnable": true,
+    "source": "Excel Quotation (01.07.2026)"
+  },
+  {
+    "id": 60,
+    "item_name": "Ketorol DT 15 Pack",
+    "category": "Medication",
+    "unit": "Pc",
+    "mrp": 182.78,
+    "approx_rate": 153.54,
+    "is_returnable": true,
+    "source": "Excel Quotation (01.07.2026)"
+  },
+  {
+    "id": 61,
+    "item_name": "Inj MVI",
+    "category": "Medication",
+    "unit": "Vial",
+    "mrp": 31.17,
+    "approx_rate": 26.1,
+    "is_returnable": true,
+    "source": "Excel Quotation (01.07.2026)"
+  },
+  {
+    "id": 62,
+    "item_name": "Inj Placentrex",
+    "category": "Medication",
+    "unit": "Vial",
+    "mrp": 126.73,
+    "approx_rate": 105.41,
+    "is_returnable": true,
+    "source": "Excel Quotation (01.07.2026)"
+  },
+  {
+    "id": 63,
+    "item_name": "Inj Hyaluronidase 1500iu",
+    "category": "Medication",
+    "unit": "Vial",
+    "mrp": 242.42,
+    "approx_rate": 203.63,
+    "is_returnable": true,
+    "source": "Excel Quotation (01.07.2026)"
+  },
+  {
+    "id": 64,
+    "item_name": "Lox Viscous Syrup 100ml",
+    "category": "Medication",
+    "unit": "Bottle",
+    "mrp": 75.1,
+    "approx_rate": 63.4,
+    "is_returnable": true,
+    "source": "Excel Quotation (01.07.2026)"
+  },
+  {
+    "id": 65,
+    "item_name": "Lacrigel Eye Ointment (HPMC)",
+    "category": "Medication",
+    "unit": "Tube",
+    "mrp": 110.63,
+    "approx_rate": 92.93,
+    "is_returnable": true,
+    "source": "Excel Quotation (01.07.2026)"
+  },
+  {
+    "id": 66,
+    "item_name": "Cmc Eyedrop",
+    "category": "Medication",
+    "unit": "Bottle",
+    "mrp": 131.35,
+    "approx_rate": 110.33,
+    "is_returnable": true,
+    "source": "Excel Quotation (01.07.2026)"
+  },
+  {
+    "id": 67,
+    "item_name": "Rexidin M Forte Gel",
+    "category": "Medication",
+    "unit": "Tube",
+    "mrp": 92.72,
+    "approx_rate": 78.3,
+    "is_returnable": true,
+    "source": "Excel Quotation (01.07.2026)"
+  },
+  {
+    "id": 68,
+    "item_name": "Pet Safa",
+    "category": "Medication",
+    "unit": "Pack",
+    "mrp": 125.0,
+    "approx_rate": 105.75,
+    "is_returnable": true,
+    "source": "Excel Quotation (01.07.2026)"
+  },
+  {
+    "id": 69,
+    "item_name": "Sporlac DS Tab 25Pack",
+    "category": "Medication",
+    "unit": "Strip",
+    "mrp": 224.16,
+    "approx_rate": 188.29,
+    "is_returnable": true,
+    "source": "Excel Quotation (01.07.2026)"
+  },
+  {
+    "id": 70,
+    "item_name": "Hyocimax S Tab",
+    "category": "Medication",
+    "unit": "Strip",
+    "mrp": 63.63,
+    "approx_rate": 53.5,
+    "is_returnable": true,
+    "source": "Excel Quotation (01.07.2026)"
+  },
+  {
+    "id": 71,
+    "item_name": "Tab Posaconazole 100mg",
+    "category": "Medication",
+    "unit": "Strip",
+    "mrp": 8992.0,
+    "approx_rate": 1720.0,
+    "is_returnable": true,
+    "source": "Excel Quotation (01.07.2026)"
+  },
+  {
+    "id": 72,
+    "item_name": "Tab Tocopherol 500mg",
+    "category": "Medication",
+    "unit": "Strip",
+    "mrp": 112.18,
+    "approx_rate": 93.11,
+    "is_returnable": true,
+    "source": "Excel Quotation (01.07.2026)"
+  },
+  {
+    "id": 73,
+    "item_name": "Tab Pentaxyfylline 400mg",
+    "category": "Medication",
+    "unit": "Strip",
+    "mrp": 85.68,
+    "approx_rate": 71.97,
+    "is_returnable": true,
+    "source": "Excel Quotation (01.07.2026)"
+  },
+  {
+    "id": 74,
+    "item_name": "Tab Voriconazol 200mg",
+    "category": "Medication",
+    "unit": "Strip",
+    "mrp": 4429.69,
+    "approx_rate": 420.0,
+    "is_returnable": true,
+    "source": "Excel Quotation (01.07.2026)"
+  },
+  {
+    "id": 75,
+    "item_name": "LMWX 60mg inj",
+    "category": "Medication",
+    "unit": "Vial",
+    "mrp": 710.76,
+    "approx_rate": 304.0,
+    "is_returnable": true,
+    "source": "Excel Quotation (01.07.2026)"
+  },
+  {
+    "id": 76,
+    "item_name": "Liposomal Amphotericin B 50mg",
+    "category": "Medication",
+    "unit": "Vial",
+    "mrp": 6980.64,
+    "approx_rate": 1410.0,
+    "is_returnable": false,
+    "source": "Excel Quotation (01.07.2026)"
+  },
+  {
+    "id": 77,
+    "item_name": "Fusic Acid Ointment",
+    "category": "Medication",
+    "unit": "Tube",
+    "mrp": 52.0,
+    "approx_rate": 43.68,
+    "is_returnable": true,
+    "source": "Excel Quotation (01.07.2026)"
+  },
+  {
+    "id": 78,
+    "item_name": "Mgso4 Powder",
+    "category": "Medication",
+    "unit": "Pack",
+    "mrp": 25.0,
+    "approx_rate": 21.0,
+    "is_returnable": true,
+    "source": "Excel Quotation (01.07.2026)"
+  },
+  {
+    "id": 79,
+    "item_name": "Glycerine 50gm",
+    "category": "Medication",
+    "unit": "Tube",
+    "mrp": 50.0,
+    "approx_rate": 42.1,
+    "is_returnable": true,
+    "source": "Excel Quotation (01.07.2026)"
+  },
+  {
+    "id": 80,
+    "item_name": "Duolin Nebulizer 5Nos",
+    "category": "Medication",
+    "unit": "Pack",
+    "mrp": 137.15,
+    "approx_rate": 115.9,
+    "is_returnable": true,
+    "source": "Excel Quotation (01.07.2026)"
+  },
+  {
+    "id": 81,
+    "item_name": "Hypotonic Saline",
+    "category": "Medication",
+    "unit": "Bottle",
+    "mrp": null,
+    "approx_rate": null,
+    "is_returnable": true,
+    "source": "Excel Quotation (01.07.2026)"
+  },
+  {
+    "id": 82,
+    "item_name": "Tab Ultracet",
+    "category": "Medication",
+    "unit": "Strip",
+    "mrp": 296.0,
+    "approx_rate": 251.0,
+    "is_returnable": true,
+    "source": "Excel Quotation (01.07.2026)"
+  },
+  {
+    "id": 83,
+    "item_name": "Tab Clindamycin 300mg",
+    "category": "Medication",
+    "unit": "Strip",
+    "mrp": 297.6,
+    "approx_rate": 251.6,
+    "is_returnable": true,
+    "source": "Excel Quotation (01.07.2026)"
+  },
+  {
+    "id": 84,
+    "item_name": "Urine Alkalizer",
+    "category": "Medication",
+    "unit": "Bottle",
+    "mrp": 130.43,
+    "approx_rate": 109.87,
+    "is_returnable": true,
+    "source": "Excel Quotation (01.07.2026)"
+  }
+]

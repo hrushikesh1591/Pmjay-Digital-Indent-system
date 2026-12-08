@@ -1,0 +1,568 @@
+"""Local SQLite + HTTP server for PM-JAY Digital Indent System.
+
+Supports:
+- PM-JAY (MOU Free = Rs. 0, Non-MOU = Chargeable) vs Non-PMJAY (OPD / Paying = Chargeable)
+- Ward (default) / OPD / OT locations
+- Supplier partial issue ("1 only") + Printable Delivery Challan visible to Residents
+- Month-wise & Day-wise audit grouping
+- Role PIN gates (Doctor PIN, Supplier PIN 5678, Admin PIN 9999)
+"""
+
+import csv
+import io
+import json
+import mimetypes
+import os
+import re
+import secrets
+import sqlite3
+from datetime import datetime
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+ROOT = Path(__file__).resolve().parent
+DATA_DIR = ROOT / "data"
+PUBLIC_DIR = ROOT / "public"
+DB_PATH = Path(os.environ.get("PMJAY_DB_PATH", str(DATA_DIR / "pmjay_indent.sqlite")))
+DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+
+SUPPLIER_PIN = os.environ.get("PMJAY_SUPPLIER_PIN", "5678")
+ADMIN_PIN = os.environ.get("PMJAY_ADMIN_PIN", "9999")
+
+
+def get_db() -> sqlite3.Connection:
+    conn = sqlite3.connect(str(DB_PATH))
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON;")
+    return conn
+
+
+def ensure_column(conn: sqlite3.Connection, table: str, col: str, col_def: str):
+    cols = [r["name"] for r in conn.execute(f"PRAGMA table_info({table})").fetchall()]
+    if col not in cols:
+        conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {col_def}")
+
+
+def init_db():
+    conn = get_db()
+    cur = conn.cursor()
+    cur.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS doctors (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            slug TEXT NOT NULL UNIQUE,
+            name TEXT NOT NULL,
+            designation TEXT NOT NULL DEFAULT 'Resident Doctor',
+            reg_no TEXT NOT NULL DEFAULT '',
+            pin TEXT NOT NULL DEFAULT '1234',
+            signature_with_bg TEXT NOT NULL,
+            signature_no_bg TEXT NOT NULL,
+            is_active INTEGER NOT NULL DEFAULT 1
+        );
+
+        CREATE TABLE IF NOT EXISTS master_items (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            item_name TEXT NOT NULL,
+            category TEXT NOT NULL DEFAULT 'Surgical',
+            unit TEXT NOT NULL DEFAULT 'Pc',
+            mrp REAL NULL,
+            approx_rate REAL NULL,
+            is_returnable INTEGER NOT NULL DEFAULT 1,
+            is_mou_covered INTEGER NOT NULL DEFAULT 1,
+            source TEXT NULL,
+            is_active INTEGER NOT NULL DEFAULT 1
+        );
+
+        CREATE TABLE IF NOT EXISTS surgery_kits (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            kit_name TEXT NOT NULL,
+            procedure_type TEXT NOT NULL DEFAULT 'General',
+            description TEXT NULL,
+            is_active INTEGER NOT NULL DEFAULT 1
+        );
+
+        CREATE TABLE IF NOT EXISTS kit_items (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            kit_id INTEGER NOT NULL,
+            item_id INTEGER NOT NULL,
+            default_qty INTEGER NOT NULL DEFAULT 1,
+            FOREIGN KEY (kit_id) REFERENCES surgery_kits(id) ON DELETE CASCADE,
+            FOREIGN KEY (item_id) REFERENCES master_items(id) ON DELETE CASCADE
+        );
+
+        CREATE TABLE IF NOT EXISTS patient_indents (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            indent_code TEXT NOT NULL UNIQUE,
+            challan_no TEXT NULL,
+            uhid TEXT NOT NULL,
+            patient_type TEXT NOT NULL DEFAULT 'PMJAY',
+            pmjay_id TEXT NULL,
+            patient_name TEXT NOT NULL,
+            patient_age TEXT NULL,
+            patient_sex TEXT NULL,
+            allergies TEXT NULL,
+            ward_ot TEXT NOT NULL DEFAULT 'Ward',
+            procedure_name TEXT NULL,
+            indent_month TEXT NOT NULL DEFAULT '',
+            indent_date TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'Pending',
+            supplier_note TEXT NULL,
+            created_by_doctor_id INTEGER NOT NULL,
+            created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
+            issued_at TEXT NULL,
+            returned_at TEXT NULL,
+            closed_at TEXT NULL,
+            FOREIGN KEY (created_by_doctor_id) REFERENCES doctors(id)
+        );
+
+        CREATE TABLE IF NOT EXISTS indent_line_items (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            indent_id INTEGER NOT NULL,
+            item_id INTEGER NOT NULL,
+            item_name_snapshot TEXT NOT NULL,
+            unit_snapshot TEXT NOT NULL,
+            rate_snapshot REAL NULL,
+            patient_charge_rate REAL NULL,
+            is_returnable INTEGER NOT NULL DEFAULT 1,
+            is_mou_covered INTEGER NOT NULL DEFAULT 1,
+            doctor_id INTEGER NOT NULL,
+            qty_requested INTEGER NOT NULL DEFAULT 1,
+            qty_issued INTEGER NOT NULL DEFAULT 0,
+            qty_returned INTEGER NOT NULL DEFAULT 0,
+            net_used INTEGER NOT NULL DEFAULT 0,
+            is_addon INTEGER NOT NULL DEFAULT 0,
+            supplier_remark TEXT NULL,
+            created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
+            FOREIGN KEY (indent_id) REFERENCES patient_indents(id) ON DELETE CASCADE,
+            FOREIGN KEY (item_id) REFERENCES master_items(id),
+            FOREIGN KEY (doctor_id) REFERENCES doctors(id)
+        );
+
+        CREATE TABLE IF NOT EXISTS audit_logs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            indent_id INTEGER NULL,
+            actor_role TEXT NOT NULL,
+            actor_name TEXT NOT NULL,
+            action TEXT NOT NULL,
+            details TEXT NULL,
+            created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+        );
+        """
+    )
+
+    # Migrate older local DBs if needed
+    ensure_column(conn, "master_items", "is_mou_covered", "INTEGER NOT NULL DEFAULT 1")
+    ensure_column(conn, "patient_indents", "challan_no", "TEXT NULL")
+    ensure_column(conn, "patient_indents", "patient_type", "TEXT NOT NULL DEFAULT 'PMJAY'")
+    ensure_column(conn, "patient_indents", "indent_month", "TEXT NOT NULL DEFAULT ''")
+    ensure_column(conn, "patient_indents", "indent_date", "TEXT NOT NULL DEFAULT ''")
+    ensure_column(conn, "patient_indents", "supplier_note", "TEXT NULL")
+    ensure_column(conn, "patient_indents", "patient_age", "TEXT NULL")
+    ensure_column(conn, "patient_indents", "patient_sex", "TEXT NULL")
+    ensure_column(conn, "patient_indents", "allergies", "TEXT NULL")
+    ensure_column(conn, "indent_line_items", "patient_charge_rate", "REAL NULL")
+    ensure_column(conn, "indent_line_items", "is_mou_covered", "INTEGER NOT NULL DEFAULT 1")
+    ensure_column(conn, "indent_line_items", "supplier_remark", "TEXT NULL")
+
+    if cur.execute("SELECT COUNT(*) FROM doctors").fetchone()[0] == 0:
+        doctors = json.loads((DATA_DIR / "doctors.json").read_text(encoding="utf-8"))
+        for d in doctors:
+            cur.execute(
+                "INSERT INTO doctors (id, slug, name, designation, reg_no, pin, signature_with_bg, signature_no_bg) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (d["id"], d["slug"], d["name"], d["designation"], d["reg_no"], d.get("default_pin", "1234"), d["signature_with_bg"], d["signature_no_bg"]),
+            )
+
+    if cur.execute("SELECT COUNT(*) FROM master_items").fetchone()[0] == 0:
+        items = json.loads((DATA_DIR / "master_items.json").read_text(encoding="utf-8"))
+        for it in items:
+            cur.execute(
+                "INSERT INTO master_items (id, item_name, category, unit, mrp, approx_rate, is_returnable, is_mou_covered, source) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (it["id"], it["item_name"], it["category"], it["unit"], it["mrp"], it["approx_rate"], 1 if it["is_returnable"] else 0, 1, it["source"]),
+            )
+
+    if cur.execute("SELECT COUNT(*) FROM surgery_kits").fetchone()[0] == 0:
+        kits = json.loads((DATA_DIR / "surgery_kits.json").read_text(encoding="utf-8"))
+        item_map = {r["item_name"].lower(): r["id"] for r in cur.execute("SELECT id, item_name FROM master_items").fetchall()}
+        for k in kits:
+            cur.execute(
+                "INSERT INTO surgery_kits (id, kit_name, procedure_type, description) VALUES (?, ?, ?, ?)",
+                (k["id"], k["kit_name"], k["procedure_type"], k["description"]),
+            )
+            for ki in k["items"]:
+                iid = item_map.get(ki["item_name"].lower())
+                if iid:
+                    cur.execute(
+                        "INSERT INTO kit_items (kit_id, item_id, default_qty) VALUES (?, ?, ?)",
+                        (k["id"], iid, ki["qty"]),
+                    )
+
+    conn.commit()
+    conn.close()
+
+
+def calc_patient_charge_rate(patient_type: str, is_mou_covered: int, approx_rate):
+    if patient_type == "PMJAY" and int(is_mou_covered) == 1:
+        return 0.0
+    return approx_rate
+
+
+def fetch_indent_full(conn: sqlite3.Connection, indent_id: int):
+    row = conn.execute(
+        """SELECT pi.*, d.name AS doctor_name, d.designation AS doctor_designation,
+                  d.reg_no AS doctor_reg_no, d.signature_with_bg, d.signature_no_bg
+           FROM patient_indents pi
+           JOIN doctors d ON d.id = pi.created_by_doctor_id
+           WHERE pi.id = ?""",
+        (indent_id,),
+    ).fetchone()
+    if not row:
+        return None
+    indent = dict(row)
+    if not indent.get("indent_month") and indent.get("created_at"):
+        indent["indent_month"] = indent["created_at"][:7]
+    if not indent.get("indent_date") and indent.get("created_at"):
+        indent["indent_date"] = indent["created_at"][:10]
+    li_rows = conn.execute(
+        """SELECT li.*, d.name AS added_by_doctor_name,
+                  d.signature_no_bg AS added_by_signature_no_bg,
+                  d.signature_with_bg AS added_by_signature_with_bg
+           FROM indent_line_items li
+           JOIN doctors d ON d.id = li.doctor_id
+           WHERE li.indent_id = ?
+           ORDER BY li.id ASC""",
+        (indent_id,),
+    ).fetchall()
+    indent["line_items"] = [dict(r) for r in li_rows]
+    log_rows = conn.execute(
+        "SELECT * FROM audit_logs WHERE indent_id = ? ORDER BY id ASC",
+        (indent_id,),
+    ).fetchall()
+    indent["audit_logs"] = [dict(r) for r in log_rows]
+    return indent
+
+
+def add_audit(conn: sqlite3.Connection, indent_id: int, role: str, name: str, action: str, details: str = ""):
+    conn.execute(
+        "INSERT INTO audit_logs (indent_id, actor_role, actor_name, action, details) VALUES (?, ?, ?, ?, ?)",
+        (indent_id, role, name, action, details),
+    )
+
+
+class IndentHandler(BaseHTTPRequestHandler):
+    def log_message(self, fmt, *args):
+        pass
+
+    def _send_json(self, data, code=200):
+        body = json.dumps(data, ensure_ascii=False).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _read_json(self):
+        length = int(self.headers.get("Content-Length", "0"))
+        if length <= 0:
+            return {}
+        raw = self.rfile.read(length).decode("utf-8")
+        return json.loads(raw) if raw else {}
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.end_headers()
+
+    def do_GET(self):
+        parsed = urlparse(self.path)
+        path = parsed.path
+        qs = parse_qs(parsed.query)
+
+        if path == "/api/bootstrap":
+            conn = get_db()
+            doctors = [dict(r) for r in conn.execute("SELECT id, slug, name, designation, reg_no, signature_with_bg, signature_no_bg FROM doctors WHERE is_active = 1 ORDER BY id ASC").fetchall()]
+            items = [dict(r) for r in conn.execute("SELECT id, item_name, category, unit, mrp, approx_rate, is_returnable, is_mou_covered, source FROM master_items WHERE is_active = 1 ORDER BY item_name ASC").fetchall()]
+            kits = [dict(r) for r in conn.execute("SELECT id, kit_name, procedure_type, description FROM surgery_kits WHERE is_active = 1 ORDER BY id ASC").fetchall()]
+            for k in kits:
+                k["items"] = [dict(r) for r in conn.execute(
+                    "SELECT ki.item_id, ki.default_qty, mi.item_name, mi.unit, mi.approx_rate, mi.is_returnable, mi.is_mou_covered FROM kit_items ki JOIN master_items mi ON mi.id = ki.item_id WHERE ki.kit_id = ?",
+                    (k["id"],),
+                ).fetchall()]
+            conn.close()
+            return self._send_json({"doctors": doctors, "items": items, "kits": kits})
+
+        if path == "/api/indents":
+            conn = get_db()
+            month = (qs.get("month") or [""])[0].strip()
+            if month:
+                rows = conn.execute("SELECT id FROM patient_indents WHERE indent_month = ? ORDER BY id DESC", (month,)).fetchall()
+            else:
+                rows = conn.execute("SELECT id FROM patient_indents ORDER BY id DESC").fetchall()
+            out = [fetch_indent_full(conn, r["id"]) for r in rows]
+            conn.close()
+            return self._send_json({"indents": out})
+
+        m = re.match(r"^/api/indents/(\d+)$", path)
+        if m:
+            conn = get_db()
+            ind = fetch_indent_full(conn, int(m.group(1)))
+            conn.close()
+            if not ind:
+                return self._send_json({"error": "Not found"}, 404)
+            return self._send_json({"indent": ind})
+
+        if path == "/api/export/csv":
+            conn = get_db()
+            month = (qs.get("month") or [""])[0].strip()
+            where = "WHERE pi.indent_month = ?" if month else ""
+            params = (month,) if month else ()
+            rows = conn.execute(
+                f"""SELECT pi.indent_month, pi.indent_date, pi.indent_code, pi.challan_no, pi.uhid,
+                           pi.patient_type, pi.pmjay_id, pi.patient_name, pi.ward_ot, pi.procedure_name,
+                           d.name AS doctor_name, pi.status, li.item_name_snapshot, li.unit_snapshot,
+                           li.is_mou_covered, li.qty_requested, li.qty_issued, li.qty_returned, li.net_used,
+                           li.rate_snapshot, li.patient_charge_rate, li.supplier_remark, pi.created_at
+                    FROM patient_indents pi
+                    JOIN doctors d ON d.id = pi.created_by_doctor_id
+                    JOIN indent_line_items li ON li.indent_id = pi.id
+                    {where}
+                    ORDER BY pi.id DESC, li.id ASC""",
+                params,
+            ).fetchall()
+            conn.close()
+            buf = io.StringIO()
+            w = csv.writer(buf)
+            w.writerow(["Month", "Date", "Indent Code", "Challan No", "UHID", "Patient Type", "PM-JAY ID", "Patient Name", "Ward/OPD/OT", "Procedure", "Doctor", "Status", "Item Name", "Unit", "MOU Covered", "Req Qty", "Issued Qty", "Returned Qty", "Net Used", "Supplier Remark", "Rate", "Patient Charge Rate", "Est. Patient Charge", "Created At"])
+            for r in rows:
+                charge = round(r["net_used"] * r["patient_charge_rate"], 2) if r["patient_charge_rate"] is not None else ""
+                w.writerow([r["indent_month"], r["indent_date"], r["indent_code"], r["challan_no"] or "", r["uhid"], r["patient_type"], r["pmjay_id"] or "", r["patient_name"], r["ward_ot"], r["procedure_name"] or "", r["doctor_name"], r["status"], r["item_name_snapshot"], r["unit_snapshot"], "Yes" if r["is_mou_covered"] else "No", r["qty_requested"], r["qty_issued"], r["qty_returned"], r["net_used"], r["supplier_remark"] or "", r["rate_snapshot"], r["patient_charge_rate"], charge, r["created_at"]])
+            data = buf.getvalue().encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/csv; charset=utf-8")
+            self.send_header("Content-Disposition", 'attachment; filename="gdch_indent_audit.csv"')
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
+
+        rel = path.lstrip("/")
+        if rel == "" or rel == "index.html":
+            target = PUBLIC_DIR / "index.html"
+        elif rel.startswith("assets/"):
+            target = ROOT / rel
+        else:
+            target = PUBLIC_DIR / rel
+
+        target = target.resolve()
+        if not (str(target).startswith(str(PUBLIC_DIR.resolve())) or str(target).startswith(str((ROOT / "assets").resolve()))):
+            self.send_error(403)
+            return
+        if not target.exists() or not target.is_file():
+            self.send_error(404)
+            return
+        ctype, _ = mimetypes.guess_type(str(target))
+        content = target.read_bytes()
+        self.send_response(200)
+        self.send_header("Content-Type", ctype or "application/octet-stream")
+        self.send_header("Content-Length", str(len(content)))
+        self.end_headers()
+        self.wfile.write(content)
+
+    def do_POST(self):
+        path = urlparse(self.path).path
+        data = self._read_json()
+        conn = get_db()
+
+        try:
+            if path == "/api/auth/verify-pin":
+                doc = conn.execute("SELECT * FROM doctors WHERE id = ? AND is_active = 1", (int(data.get("doctor_id", 0)),)).fetchone()
+                if not doc or str(data.get("pin", "")) != doc["pin"]:
+                    return self._send_json({"ok": False, "error": "Invalid Resident PIN"}, 401)
+                d = dict(doc)
+                d.pop("pin", None)
+                return self._send_json({"ok": True, "doctor": d})
+
+            if path == "/api/auth/change-pin":
+                doc_id = int(data.get("doctor_id", 0))
+                old_pin = str(data.get("old_pin", "")).strip()
+                new_pin = str(data.get("new_pin", "")).strip()
+                if len(new_pin) < 4 or not new_pin.isdigit():
+                    return self._send_json({"ok": False, "error": "New PIN must be 4-6 digits"}, 400)
+                doc = conn.execute("SELECT * FROM doctors WHERE id = ? AND is_active = 1", (doc_id,)).fetchone()
+                if not doc or (old_pin != doc["pin"] and old_pin != ADMIN_PIN):
+                    return self._send_json({"ok": False, "error": "Current PIN is incorrect"}, 401)
+                conn.execute("UPDATE doctors SET pin = ? WHERE id = ?", (new_pin, doc_id))
+                conn.commit()
+                return self._send_json({"ok": True})
+
+            if path == "/api/auth/verify-role":
+                role = str(data.get("role", "")).lower()
+                pin = str(data.get("pin", ""))
+                if role == "admin" and pin == ADMIN_PIN:
+                    return self._send_json({"ok": True, "role": "admin"})
+                if role == "supplier" and pin in (SUPPLIER_PIN, ADMIN_PIN):
+                    return self._send_json({"ok": True, "role": "supplier"})
+                return self._send_json({"ok": False, "error": "Invalid PIN"}, 401)
+
+            if path == "/api/items":
+                name = str(data.get("item_name", "")).strip()
+                if not name:
+                    return self._send_json({"error": "item_name is required"}, 400)
+                mrp = float(data["mrp"]) if data.get("mrp") not in (None, "") else None
+                rate = float(data["approx_rate"]) if data.get("approx_rate") not in (None, "") else None
+                ret = 1 if data.get("is_returnable", True) else 0
+                mou = 1 if data.get("is_mou_covered", False) else 0
+                cur = conn.execute(
+                    "INSERT INTO master_items (item_name, category, unit, mrp, approx_rate, is_returnable, is_mou_covered, source) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                    (name, str(data.get("category", "Surgical")).strip(), str(data.get("unit", "Pc")).strip(), mrp, rate, ret, mou, "Added via Portal"),
+                )
+                conn.commit()
+                row = dict(conn.execute("SELECT id, item_name, category, unit, mrp, approx_rate, is_returnable, is_mou_covered, source FROM master_items WHERE id = ?", (cur.lastrowid,)).fetchone())
+                return self._send_json({"item": row}, 201)
+
+            if path == "/api/indents":
+                doc_id = int(data.get("doctor_id", 0))
+                uhid = str(data.get("uhid", "")).strip()
+                pname = str(data.get("patient_name", "")).strip()
+                ptype = str(data.get("patient_type", "PMJAY")).strip()
+                if ptype not in ("PMJAY", "NON_PMJAY"):
+                    ptype = "PMJAY"
+                items = data.get("items", [])
+                if not doc_id or not uhid or not pname or not items:
+                    return self._send_json({"error": "doctor_id, uhid, patient_name, and items are required"}, 400)
+                doc = conn.execute("SELECT id, name FROM doctors WHERE id = ?", (doc_id,)).fetchone()
+                if not doc:
+                    return self._send_json({"error": "Doctor not found"}, 404)
+                now = datetime.now()
+                code = f"IND-{now.strftime('%Y%m%d')}-{secrets.token_hex(2).upper()}"
+                cur = conn.execute(
+                    """INSERT INTO patient_indents
+                       (indent_code, uhid, patient_type, pmjay_id, patient_name, patient_age, patient_sex, allergies, ward_ot, procedure_name, indent_month, indent_date, status, created_by_doctor_id)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending', ?)""",
+                    (
+                        code,
+                        uhid,
+                        ptype,
+                        str(data.get("pmjay_id", "")).strip() if ptype == "PMJAY" else "",
+                        pname,
+                        str(data.get("patient_age", "")).strip(),
+                        str(data.get("patient_sex", "")).strip(),
+                        str(data.get("allergies", "")).strip(),
+                        str(data.get("ward_ot", "Ward")).strip() or "Ward",
+                        str(data.get("procedure_name", "")).strip(),
+                        now.strftime("%Y-%m"),
+                        now.strftime("%Y-%m-%d"),
+                        doc_id,
+                    ),
+                )
+                indent_id = cur.lastrowid
+                for it in items:
+                    m = conn.execute("SELECT id, item_name, unit, approx_rate, is_returnable, is_mou_covered FROM master_items WHERE id = ?", (int(it.get("item_id", 0)),)).fetchone()
+                    if m:
+                        p_rate = calc_patient_charge_rate(ptype, m["is_mou_covered"], m["approx_rate"])
+                        conn.execute(
+                            """INSERT INTO indent_line_items
+                               (indent_id, item_id, item_name_snapshot, unit_snapshot, rate_snapshot, patient_charge_rate, is_returnable, is_mou_covered, doctor_id, qty_requested, qty_issued, qty_returned, net_used, is_addon)
+                               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, 0, 0)""",
+                            (indent_id, m["id"], m["item_name"], m["unit"], m["approx_rate"], p_rate, m["is_returnable"], m["is_mou_covered"], doc_id, max(1, int(it.get("qty", 1)))),
+                        )
+                add_audit(conn, indent_id, "Doctor", doc["name"], "INDENT_CREATED", f"Created {ptype} indent {code} for UHID {uhid}")
+                conn.commit()
+                return self._send_json({"indent": fetch_indent_full(conn, indent_id)}, 201)
+
+            m = re.match(r"^/api/indents/(\d+)/(addon|issue|return|confirm-return|close-bill)$", path)
+            if m:
+                indent_id = int(m.group(1))
+                action = m.group(2)
+                indent = fetch_indent_full(conn, indent_id)
+                if not indent:
+                    return self._send_json({"error": "Indent not found"}, 404)
+
+                if action == "addon":
+                    doc_id = int(data.get("doctor_id", indent["created_by_doctor_id"]))
+                    doc = conn.execute("SELECT id, name FROM doctors WHERE id = ?", (doc_id,)).fetchone()
+                    for it in data.get("items", []):
+                        mi = conn.execute("SELECT id, item_name, unit, approx_rate, is_returnable, is_mou_covered FROM master_items WHERE id = ?", (int(it.get("item_id", 0)),)).fetchone()
+                        if mi:
+                            p_rate = calc_patient_charge_rate(indent["patient_type"], mi["is_mou_covered"], mi["approx_rate"])
+                            conn.execute(
+                                """INSERT INTO indent_line_items
+                                   (indent_id, item_id, item_name_snapshot, unit_snapshot, rate_snapshot, patient_charge_rate, is_returnable, is_mou_covered, doctor_id, qty_requested, qty_issued, qty_returned, net_used, is_addon)
+                                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, 0, 1)""",
+                                (indent_id, mi["id"], mi["item_name"], mi["unit"], mi["approx_rate"], p_rate, mi["is_returnable"], mi["is_mou_covered"], doc_id, max(1, int(it.get("qty", 1)))),
+                            )
+                    conn.execute("UPDATE patient_indents SET status = 'Pending' WHERE id = ?", (indent_id,))
+                    add_audit(conn, indent_id, "Doctor", doc["name"] if doc else "Resident", "ADDON_ADDED", "Added add-on items to folder")
+                    conn.commit()
+                    return self._send_json({"indent": fetch_indent_full(conn, indent_id)})
+
+                if action == "issue":
+                    issued_map = data.get("issued_qtys", {})
+                    remarks_map = data.get("remarks", {})
+                    challan_no = indent.get("challan_no") or f"CH-{datetime.now().strftime('%Y%m%d')}-{secrets.token_hex(2).upper()}"
+                    for li in indent["line_items"]:
+                        lid = str(li["id"])
+                        q_iss = max(0, int(issued_map.get(lid, li["qty_requested"])))
+                        rem = str(remarks_map.get(lid, "")).strip()
+                        if q_iss < li["qty_requested"] and not rem:
+                            rem = f"{q_iss} only (partial)" if q_iss > 0 else "Out of stock"
+                        net = max(0, q_iss - li["qty_returned"])
+                        conn.execute("UPDATE indent_line_items SET qty_issued = ?, net_used = ?, supplier_remark = ? WHERE id = ?", (q_iss, net, rem, li["id"]))
+                    conn.execute(
+                        "UPDATE patient_indents SET status = 'Issued', challan_no = ?, issued_at = datetime('now', 'localtime') WHERE id = ?",
+                        (challan_no, indent_id),
+                    )
+                    add_audit(conn, indent_id, "Supplier", "Ranchhodrai Medical Store", "CHALLAN_ISSUED", f"Issued via Challan {challan_no}")
+                    conn.commit()
+                    return self._send_json({"indent": fetch_indent_full(conn, indent_id)})
+
+                if action == "return":
+                    ret_map = data.get("returned_qtys", {})
+                    actor = str(data.get("actor_name", "Resident / OT Nurse")).strip()
+                    has_ret = False
+                    for li in indent["line_items"]:
+                        q_ret = max(0, min(int(li["qty_issued"]), int(ret_map.get(str(li["id"]), 0))))
+                        if q_ret > 0:
+                            has_ret = True
+                        net = max(0, int(li["qty_issued"]) - q_ret)
+                        conn.execute("UPDATE indent_line_items SET qty_returned = ?, net_used = ? WHERE id = ?", (q_ret, net, li["id"]))
+                    nxt = "Return_Pending" if has_ret else "Ready_To_Bill"
+                    conn.execute("UPDATE patient_indents SET status = ?, returned_at = datetime('now', 'localtime') WHERE id = ?", (nxt, indent_id))
+                    add_audit(conn, indent_id, "Doctor", actor, "RETURN_SUBMITTED", "Returned unused items logged" if has_ret else "All issued items consumed (0 returns)")
+                    conn.commit()
+                    return self._send_json({"indent": fetch_indent_full(conn, indent_id)})
+
+                if action == "confirm-return":
+                    conn.execute("UPDATE patient_indents SET status = 'Ready_To_Bill' WHERE id = ?", (indent_id,))
+                    add_audit(conn, indent_id, "Supplier", "Ranchhodrai Medical Store", "RETURN_CONFIRMED", "Supplier confirmed returned stock received")
+                    conn.commit()
+                    return self._send_json({"indent": fetch_indent_full(conn, indent_id)})
+
+                if action == "close-bill":
+                    note = str(data.get("supplier_note", "Handed to supplier GST billing")).strip()
+                    conn.execute(
+                        "UPDATE patient_indents SET status = 'Billed_Closed', supplier_note = ?, closed_at = datetime('now', 'localtime') WHERE id = ?",
+                        (note, indent_id),
+                    )
+                    add_audit(conn, indent_id, "Supplier", "Ranchhodrai Medical Store", "FOLDER_CLOSED", note)
+                    conn.commit()
+                    return self._send_json({"indent": fetch_indent_full(conn, indent_id)})
+
+            return self._send_json({"error": "Not found"}, 404)
+        finally:
+            conn.close()
+
+
+def main():
+    init_db()
+    host = "0.0.0.0" if os.environ.get("PORT") else "127.0.0.1"
+    port = int(os.environ.get("PORT", "8080"))
+    print(f"GDCH Digital Indent System running at http://{host}:{port} (DB: {DB_PATH})")
+    ThreadingHTTPServer((host, port), IndentHandler).serve_forever()
+
+
+if __name__ == "__main__":
+    main()

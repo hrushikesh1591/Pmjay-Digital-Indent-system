@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0d9488" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <title>GDCH Oral &amp; Maxillofacial Surgery — Digital Indent</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <style>
+    .checker-bg {
+      background-image: linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+        linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+      background-size: 14px 14px;
+      background-position: 0 0, 0 7px, 7px -7px, -7px 0;
+    }
+    body { -webkit-tap-highlight-color: transparent; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col pb-20 md:pb-6">
+  <!-- Compact Mobile-First Header -->
+  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div>
+        <h1 class="text-sm sm:text-base font-bold leading-tight">GDCH Ahmedabad • OMFS Indent</h1>
+        <p class="text-[11px] text-slate-300" id="header-role-label">Select Portal to Begin</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btn-switch-portal" class="hidden px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold">Switch Portal</button>
+        <button id="btn-admin-unlock" class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-xs font-semibold">Admin PIN</button>
+      </div>
+    </div>
+    <!-- Admin / Multi-Portal Bar (Visible only when Admin unlocked) -->
+    <div id="admin-nav-bar" class="hidden bg-slate-800 border-t border-slate-700">
+      <div class="max-w-6xl mx-auto px-4 py-2 flex flex-wrap gap-1.5">
+        <button data-tab="doctor" class="nav-btn px-3 py-1 rounded text-xs font-semibold bg-teal-500 text-slate-950">Resident Portal</button>
+        <button data-tab="supplier" class="nav-btn px-3 py-1 rounded text-xs font-semibold bg-slate-700 text-slate-200">Supplier Portal</button>
+        <button data-tab="accounts" class="nav-btn px-3 py-1 rounded text-xs font-semibold bg-slate-700 text-slate-200">Monthly Audit</button>
+        <button data-tab="assets" class="nav-btn px-3 py-1 rounded text-xs font-semibold bg-slate-700 text-slate-200">Signatures &amp; Catalog</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="toast" class="hidden fixed bottom-20 md:bottom-4 right-4 z-50 px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium text-white bg-slate-900"></div>
+
+  <main class="max-w-6xl w-full mx-auto px-3 sm:px-4 py-4 flex-1">
+    <!-- ==================== FRONT PORTAL GATE ==================== -->
+    <section id="tab-gate" class="tab-section max-w-xl mx-auto py-6 space-y-5">
+      <div class="text-center space-y-1">
+        <h2 class="text-xl font-bold text-slate-900">Department of Oral &amp; Maxillofacial Surgery</h2>
+        <p class="text-xs text-slate-500">Government Dental College &amp; Hospital, Ahmedabad</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <button id="gate-choose-resident" class="text-left bg-white hover:border-teal-500 border-2 border-slate-200 rounded-2xl p-5 shadow-sm space-y-2 transition">
+          <div class="w-10 h-10 rounded-xl bg-teal-100 text-teal-800 flex items-center justify-center font-bold text-lg">Rx</div>
+          <div class="font-bold text-base text-slate-900">Resident Doctor Portal</div>
+          <p class="text-xs text-slate-500">Create Ward / OPD indents (PM-JAY &amp; Non-PMJAY), view Delivery Challans, log returns.</p>
+        </button>
+
+        <button id="gate-choose-supplier" class="text-left bg-white hover:border-amber-500 border-2 border-slate-200 rounded-2xl p-5 shadow-sm space-y-2 transition">
+          <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-lg">CH</div>
+          <div class="font-bold text-base text-slate-900">Supplier Portal</div>
+          <p class="text-xs text-slate-500">Ranchhodrai Medical Store: issue items, print Delivery Challans, confirm returns.</p>
+        </button>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 text-xs text-slate-500 space-y-1">
+        <div class="font-semibold text-slate-700">Quick PIN Reference (for testing/setup):</div>
+        <div>• Resident Doctors: <strong>1234</strong> &nbsp;|&nbsp; Supplier Store: <strong>5678</strong> &nbsp;|&nbsp; Admin Debug: <strong>9999</strong></div>
+      </div>
+    </section>
+
+    <!-- ==================== RESIDENT DOCTOR PORTAL ==================== -->
+    <section id="tab-doctor" class="tab-section hidden space-y-4">
+      <!-- Resident Login / Active Profile Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div id="doctor-logged-out" class="flex flex-wrap items-end gap-3">
+          <div class="flex-1 min-w-[200px]">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Resident Doctor</label>
+            <select id="login-doctor-select" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white"></select>
+          </div>
+          <div class="w-28">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">PIN</label>
+            <input id="login-pin" type="password" inputmode="numeric" maxlength="6" value="1234" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
+          </div>
+          <button id="btn-doctor-login" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold">Unlock</button>
+        </div>
+
+        <div id="doctor-logged-in" class="hidden flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <img id="active-doc-sig" src="" alt="Sig" class="h-10 bg-white border border-slate-200 rounded-lg px-2 py-1 object-contain" />
+            <div>
+              <div class="font-bold text-sm text-slate-900" id="active-doc-name"></div>
+              <div class="text-xs text-slate-500" id="active-doc-meta"></div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-change-pin" class="px-3 py-1.5 rounded-lg border border-teal-300 bg-teal-50 text-teal-800 text-xs font-semibold">Change PIN</button>
+            <button id="btn-doctor-logout" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold">Switch Doctor</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Sub-View Switcher removed in favor of fixed bottom nav -->
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Left: New Requisition Form -->
+        <div id="doc-panel-new" class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+          <!-- Patient Type Toggle: PM-JAY vs Non-PMJAY -->
+          <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
+            <button type="button" id="ptype-pmjay" class="py-2 rounded-lg text-xs sm:text-sm font-bold bg-emerald-600 text-white shadow-sm">PM-JAY Patient (MOU)</button>
+            <button type="button" id="ptype-nonpmjay" class="py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600">Non-PMJAY / Paying</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">UHID *</label>
+              <input id="ind-uhid" type="text" placeholder="UHID Number (auto-fills repeat patient)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Patient Name *</label>
+              <input id="ind-patient-name" type="text" autocapitalize="words" placeholder="Full Name" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm capitalize" />
+            </div>
+            <div id="uhid-match-banner" class="hidden sm:col-span-2 bg-sky-50 border border-sky-200 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs text-sky-900">
+              <span id="uhid-match-text"></span>
+              <button type="button" id="btn-uhid-open-addon" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white font-bold shrink-0">Add to Existing Folder</button>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Location (Default: Ward)</label>
+              <select id="ind-ward" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                <option value="Ward" selected>Ward</option>
+                <option value="OPD">OPD</option>
+              </select>
+            </div>
+            <div id="pmjay-id-wrap">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">PM-JAY ID</label>
+              <input id="ind-pmjay" type="text" placeholder="PM-JAY Card / ID" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Age</label>
+                <input id="ind-age" type="text" inputmode="numeric" placeholder="e.g. 42y" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Sex</label>
+                <select id="ind-sex" class="w-full rounded-xl border border-slate-300 px-2 py-2 text-sm bg-white">
+                  <option value="">Select</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Allergies / Comorbidities</label>
+              <input id="ind-allergies" type="text" autocapitalize="sentences" placeholder="e.g. NKDA / Penicillin allergy / HTN" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Diagnosis / Procedure</label>
+              <input id="ind-procedure" type="text" autocapitalize="sentences" placeholder="e.g. Mandible Fracture ORIF / Dressing" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+          </div>
+
+          <!-- 1-Click Kits -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 uppercase mb-1.5">1-Click Procedure Kits</label>
+            <div id="kit-buttons" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <!-- Instant Tap-Card Item Search -->
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-2 relative">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-semibold text-slate-700">Instant Item Search (Tap to Add)</label>
+              <button id="btn-open-quick-item" type="button" class="text-xs text-teal-700 font-bold hover:underline">+ Add New Item</button>
+            </div>
+            <div class="flex gap-2">
+              <input id="item-search-input" type="text" autocomplete="off" placeholder="Type 2+ letters (e.g. Vicryl, Surgicel, Dynapar)..." class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white" />
+              <input id="item-qty-input" type="number" min="1" value="1" class="w-16 rounded-xl border border-slate-300 px-2 py-2 text-sm text-center bg-white" />
+            </div>
+            <div id="item-search-results" class="hidden max-h-56 overflow-y-auto divide-y divide-slate-100 bg-white border border-slate-200 rounded-xl shadow-md"></div>
+            <datalist id="master-items-datalist"></datalist>
+          </div>
+
+          <!-- Draft Cart with Green (PM-JAY MOU Free) & Amber (Chargeable) Color Coding -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-600 uppercase">Selected Items (<span id="draft-count">0</span>)</span>
+              <button id="btn-clear-draft" type="button" class="text-xs text-rose-600 font-semibold">Clear</button>
+            </div>
+            <div id="draft-items-list" class="space-y-2"></div>
+            <div id="draft-totals-bar" class="hidden rounded-xl bg-slate-50 border border-slate-200 p-3 flex flex-wrap justify-between gap-2 text-xs"></div>
+          </div>
+
+          <button id="btn-submit-indent" type="button" class="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow">
+            Submit Signed Indent
+          </button>
+        </div>
+
+        <!-- Right: Patient Folders (Visible on Desktop or Mobile Folders Tab) -->
+        <div id="doc-panel-folders" class="hidden lg:block lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-900">Patient Folders</h2>
+              <p class="text-[11px] text-slate-500">Rx PDF, Challans, Add-ons &amp; 1-Tap Returns</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <select id="doc-month-filter" class="rounded-lg border border-slate-300 px-2 py-1 text-xs bg-white"></select>
+              <button id="btn-refresh-doc" class="text-xs px-2.5 py-1 rounded-lg border border-slate-300">↻</button>
+            </div>
+          </div>
+          <div id="doctor-folders-list" class="space-y-3 max-h-[680px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SUPPLIER PORTAL ==================== -->
+    <section id="tab-supplier" class="tab-section hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Ranchhodrai Medical Store</h2>
+          <p class="text-xs text-slate-500">Issue items (supports partial qty), print Delivery Challan, confirm returns</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button data-stab="Pending" class="stab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-100 text-amber-900">To Issue (<span id="cnt-pending">0</span>)</button>
+          <button data-stab="Return_Pending" class="stab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Returns (<span id="cnt-return">0</span>)</button>
+          <button data-stab="Ready_To_Bill" class="stab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Net Summary (<span id="cnt-ready">0</span>)</button>
+        </div>
+      </div>
+      <div id="supplier-list" class="space-y-4"></div>
+    </section>
+
+    <!-- ==================== ADMIN MONTHLY AUDIT ==================== -->
+    <section id="tab-accounts" class="tab-section hidden space-y-4">
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5" id="accounts-kpis"></div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Month-wise &amp; Day-wise Audit Ledger</h2>
+            <p class="text-xs text-slate-500">Indent → Delivery Challan → Returns → Net Consumed</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="audit-month-filter" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs bg-white"></select>
+            <a id="btn-export-csv" href="/api/export/csv" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Export CSV</a>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm border-collapse">
+            <thead class="bg-slate-100 text-xs text-slate-600">
+              <tr>
+                <th class="text-left px-3 py-2">Date / Indent</th>
+                <th class="text-left px-3 py-2">Patient &amp; Type</th>
+                <th class="text-left px-3 py-2">Challan</th>
+                <th class="text-left px-3 py-2">Status</th>
+                <th class="text-right px-3 py-2">Pt. Charge Est.</th>
+                <th class="text-right px-3 py-2">PDFs</th>
+              </tr>
+            </thead>
+            <tbody id="accounts-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SIGNATURES & CATALOG ==================== -->
+    <section id="tab-assets" class="tab-section hidden space-y-5">
+      <div id="signatures-admin-card" class="hidden bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-base font-bold text-slate-900">Resident Doctor Signatures (11)</h2>
+          <div class="flex gap-2">
+            <button id="sig-mode-with" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white">With White BG</button>
+            <button id="sig-mode-no" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 text-slate-700">Transparent</button>
+          </div>
+        </div>
+        <div id="signatures-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base font-bold text-slate-900">Master Item Catalog (<span id="catalog-count">0</span>)</h2>
+          <input id="catalog-filter" type="text" placeholder="Filter catalog..." class="rounded-xl border border-slate-300 px-3 py-1.5 text-sm w-full sm:w-64" />
+        </div>
+        <div class="overflow-x-auto max-h-[420px] overflow-y-auto">
+          <table class="w-full text-xs sm:text-sm">
+            <thead class="bg-slate-100 text-xs text-slate-600 sticky top-0">
+              <tr>
+                <th class="text-left px-3 py-2">Item Name</th>
+                <th class="text-left px-3 py-2">Unit</th>
+                <th class="text-right px-3 py-2">Pt. Rate</th>
+                <th class="text-center px-3 py-2">PM-JAY MOU</th>
+              </tr>
+            </thead>
+            <tbody id="catalog-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal -->
+  <div id="modal-backdrop" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-lg w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+        <h3 id="modal-title" class="font-bold text-slate-900">Modal</h3>
+        <button id="modal-close" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
+      </div>
+      <div id="modal-body" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- Persistent Mobile Bottom Navigation Bar -->
+  <nav id="mobile-bottom-nav" class="hidden md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-40 grid grid-cols-3 shadow-lg">
+    <button id="bnav-1" class="py-2.5 flex flex-col items-center gap-0.5 text-[11px] font-bold text-teal-700">
+      <span class="text-base leading-none">+</span><span id="bnav-1-lbl">New Rx</span>
+    </button>
+    <button id="bnav-2" class="py-2.5 flex flex-col items-center gap-0.5 text-[11px] font-semibold text-slate-500">
+      <span class="text-base leading-none">☰</span><span id="bnav-2-lbl">Folders (<span id="mob-folder-cnt">0</span>)</span>
+    </button>
+    <button id="bnav-3" class="py-2.5 flex flex-col items-center gap-0.5 text-[11px] font-semibold text-slate-500">
+      <span class="text-base leading-none">⊞</span><span id="bnav-3-lbl">Catalog</span>
+    </button>
+  </nav>
+
+  <script src="/js/pdf.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

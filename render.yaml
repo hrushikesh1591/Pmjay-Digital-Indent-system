@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: gdch-omfs-indent
+    runtime: python
+    plan: starter
+    buildCommand: ""
+    startCommand: python server.py
+    healthCheckPath: /api/bootstrap
+    disk:
+      name: indent-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PMJAY_DB_PATH
+        value: /var/data/pmjay_indent.sqlite
+      - key: PMJAY_SUPPLIER_PIN
+        value: "5678"
+      - key: PMJAY_ADMIN_PIN
+        value: "9999"

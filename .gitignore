@@ -1,0 +1,15 @@
+# Local runtime SQLite database & uploads
+data/*.sqlite
+uploads/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Raw source scans, photos & spreadsheets in root (processed outputs live in assets/ & data/)
+/*.jpg
+/*.jpeg
+/*.png
+/*.pdf
+/*.xlsx
+assets/signatures/preview_sheet.png

@@ -1,0 +1,59 @@
+[
+  {
+    "id": 1,
+    "kit_name": "Standard OT Surgical Pack",
+    "procedure_type": "OT / General Surgery",
+    "description": "Core intraoperative consumables: cautery, suction, sutures, haemostasis & dressing",
+    "items": [
+      {"item_name": "Yankauer suction set", "qty": 1},
+      {"item_name": "Cautery pencil", "qty": 1},
+      {"item_name": "Cautery tip cleaning pad", "qty": 1},
+      {"item_name": "Medimop", "qty": 2},
+      {"item_name": "IOBAN", "qty": 1},
+      {"item_name": "2328 Vicryl suture", "qty": 2},
+      {"item_name": "3-0 Ethilon", "qty": 2},
+      {"item_name": "Dynaplast", "qty": 1}
+    ]
+  },
+  {
+    "id": 2,
+    "kit_name": "Hemostasis & Bone Surgery Pack",
+    "procedure_type": "Maxillofacial / Ortho",
+    "description": "Bone wax, Surgicel, Haemlock, suction drain and deep sutures",
+    "items": [
+      {"item_name": "Bone wax", "qty": 1},
+      {"item_name": "Surgicel", "qty": 1},
+      {"item_name": "Haemlock (Themiseal - 1% Feracryllium)", "qty": 1},
+      {"item_name": "No. 12 suction drain", "qty": 1},
+      {"item_name": "2304 Vicryl suture", "qty": 2},
+      {"item_name": "4-0 Prolene", "qty": 2}
+    ]
+  },
+  {
+    "id": 3,
+    "kit_name": "Ward Dressing & Debridement Kit",
+    "procedure_type": "Ward / Post-Op",
+    "description": "Gamjee roll, Micropore, Crepe bandage, Tegaderm and topical healing gel",
+    "items": [
+      {"item_name": "Gamjee roll", "qty": 1},
+      {"item_name": "Micropore 3 inch", "qty": 1},
+      {"item_name": "Crepe bandage", "qty": 1},
+      {"item_name": "Tegaderm", "qty": 2},
+      {"item_name": "Placentrex gel", "qty": 1},
+      {"item_name": "10ml Luer lock syringe", "qty": 2}
+    ]
+  },
+  {
+    "id": 4,
+    "kit_name": "Post-Op Pain & Recovery Pack",
+    "procedure_type": "Post-Op Medication",
+    "description": "Standard post-operative analgesics and anti-inflammatory regimen",
+    "items": [
+      {"item_name": "Inj Dynapar 75mg", "qty": 4},
+      {"item_name": "Inj Dexona 8mg", "qty": 2},
+      {"item_name": "Tab Chymoral Forte", "qty": 1},
+      {"item_name": "Tab Flammar 3D", "qty": 1},
+      {"item_name": "Tab Ultracet", "qty": 1}
+    ]
+  }
+]

@@ -1,0 +1,112 @@
+[
+  {
+    "id": 1,
+    "slug": "bhavesh",
+    "name": "Dr. Bhavesh",
+    "designation": "Resident Doctor",
+    "reg_no": "G-RES-001",
+    "default_pin": "1234",
+    "signature_with_bg": "assets/signatures/with_bg/bhavesh.png",
+    "signature_no_bg": "assets/signatures/no_bg/bhavesh.png"
+  },
+  {
+    "id": 2,
+    "slug": "shameen_anwar",
+    "name": "Dr. Shameen Anwar",
+    "designation": "Resident Doctor",
+    "reg_no": "G-RES-002",
+    "default_pin": "1234",
+    "signature_with_bg": "assets/signatures/with_bg/shameen_anwar.png",
+    "signature_no_bg": "assets/signatures/no_bg/shameen_anwar.png"
+  },
+  {
+    "id": 3,
+    "slug": "khushbu_makwana",
+    "name": "Dr. Khushbu Makwana",
+    "designation": "Resident Doctor",
+    "reg_no": "G-RES-003",
+    "default_pin": "1234",
+    "signature_with_bg": "assets/signatures/with_bg/khushbu_makwana.png",
+    "signature_no_bg": "assets/signatures/no_bg/khushbu_makwana.png"
+  },
+  {
+    "id": 4,
+    "slug": "shlok_batra",
+    "name": "Dr. Shlok Batra",
+    "designation": "Resident Doctor",
+    "reg_no": "G-RES-004",
+    "default_pin": "1234",
+    "signature_with_bg": "assets/signatures/with_bg/shlok_batra.png",
+    "signature_no_bg": "assets/signatures/no_bg/shlok_batra.png"
+  },
+  {
+    "id": 5,
+    "slug": "ovesh_shekh",
+    "name": "Dr. Ovesh Shekh",
+    "designation": "Resident Doctor",
+    "reg_no": "G-RES-005",
+    "default_pin": "1234",
+    "signature_with_bg": "assets/signatures/with_bg/ovesh_shekh.png",
+    "signature_no_bg": "assets/signatures/no_bg/ovesh_shekh.png"
+  },
+  {
+    "id": 6,
+    "slug": "sudharshan_vp",
+    "name": "Dr. Sudharshan VP",
+    "designation": "Resident Doctor",
+    "reg_no": "G-RES-006",
+    "default_pin": "1234",
+    "signature_with_bg": "assets/signatures/with_bg/sudharshan_vp.png",
+    "signature_no_bg": "assets/signatures/no_bg/sudharshan_vp.png"
+  },
+  {
+    "id": 7,
+    "slug": "aalek_kharvad",
+    "name": "Dr. Aalek Kharvad",
+    "designation": "Resident Doctor",
+    "reg_no": "G-RES-007",
+    "default_pin": "1234",
+    "signature_with_bg": "assets/signatures/with_bg/aalek_kharvad.png",
+    "signature_no_bg": "assets/signatures/no_bg/aalek_kharvad.png"
+  },
+  {
+    "id": 8,
+    "slug": "parul_garnayak",
+    "name": "Dr. Parul Garnayak",
+    "designation": "Resident Doctor",
+    "reg_no": "G-RES-008",
+    "default_pin": "1234",
+    "signature_with_bg": "assets/signatures/with_bg/parul_garnayak.png",
+    "signature_no_bg": "assets/signatures/no_bg/parul_garnayak.png"
+  },
+  {
+    "id": 9,
+    "slug": "hariprasath",
+    "name": "Dr. Hariprasath",
+    "designation": "Resident Doctor",
+    "reg_no": "G-RES-009",
+    "default_pin": "1234",
+    "signature_with_bg": "assets/signatures/with_bg/hariprasath.png",
+    "signature_no_bg": "assets/signatures/no_bg/hariprasath.png"
+  },
+  {
+    "id": 10,
+    "slug": "dhruvi_panchal",
+    "name": "Dr. Dhruvi Panchal",
+    "designation": "Resident Doctor",
+    "reg_no": "G-RES-010",
+    "default_pin": "1234",
+    "signature_with_bg": "assets/signatures/with_bg/dhruvi_panchal.png",
+    "signature_no_bg": "assets/signatures/no_bg/dhruvi_panchal.png"
+  },
+  {
+    "id": 11,
+    "slug": "nagmani_kumar",
+    "name": "Dr. Nagmani Kumar",
+    "designation": "Resident Doctor",
+    "reg_no": "G-RES-011",
+    "default_pin": "1234",
+    "signature_with_bg": "assets/signatures/with_bg/nagmani_kumar.png",
+    "signature_no_bg": "assets/signatures/no_bg/nagmani_kumar.png"
+  }
+]

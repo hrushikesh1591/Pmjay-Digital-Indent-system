@@ -1,0 +1,90 @@
+[
+  {
+    "slug": "bhavesh",
+    "name": "Dr. Bhavesh",
+    "with_bg": "assets/signatures/with_bg/bhavesh.png",
+    "no_bg": "assets/signatures/no_bg/bhavesh.png",
+    "width": 301,
+    "height": 220
+  },
+  {
+    "slug": "shameen_anwar",
+    "name": "Dr. Shameen Anwar",
+    "with_bg": "assets/signatures/with_bg/shameen_anwar.png",
+    "no_bg": "assets/signatures/no_bg/shameen_anwar.png",
+    "width": 340,
+    "height": 220
+  },
+  {
+    "slug": "khushbu_makwana",
+    "name": "Dr. Khushbu Makwana",
+    "with_bg": "assets/signatures/with_bg/khushbu_makwana.png",
+    "no_bg": "assets/signatures/no_bg/khushbu_makwana.png",
+    "width": 577,
+    "height": 220
+  },
+  {
+    "slug": "shlok_batra",
+    "name": "Dr. Shlok Batra",
+    "with_bg": "assets/signatures/with_bg/shlok_batra.png",
+    "no_bg": "assets/signatures/no_bg/shlok_batra.png",
+    "width": 468,
+    "height": 220
+  },
+  {
+    "slug": "ovesh_shekh",
+    "name": "Dr. Ovesh Shekh",
+    "with_bg": "assets/signatures/with_bg/ovesh_shekh.png",
+    "no_bg": "assets/signatures/no_bg/ovesh_shekh.png",
+    "width": 562,
+    "height": 220
+  },
+  {
+    "slug": "sudharshan_vp",
+    "name": "Dr. Sudharshan VP",
+    "with_bg": "assets/signatures/with_bg/sudharshan_vp.png",
+    "no_bg": "assets/signatures/no_bg/sudharshan_vp.png",
+    "width": 428,
+    "height": 220
+  },
+  {
+    "slug": "aalek_kharvad",
+    "name": "Dr. Aalek Kharvad",
+    "with_bg": "assets/signatures/with_bg/aalek_kharvad.png",
+    "no_bg": "assets/signatures/no_bg/aalek_kharvad.png",
+    "width": 647,
+    "height": 220
+  },
+  {
+    "slug": "parul_garnayak",
+    "name": "Dr. Parul Garnayak",
+    "with_bg": "assets/signatures/with_bg/parul_garnayak.png",
+    "no_bg": "assets/signatures/no_bg/parul_garnayak.png",
+    "width": 420,
+    "height": 220
+  },
+  {
+    "slug": "hariprasath",
+    "name": "Dr. Hariprasath",
+    "with_bg": "assets/signatures/with_bg/hariprasath.png",
+    "no_bg": "assets/signatures/no_bg/hariprasath.png",
+    "width": 436,
+    "height": 220
+  },
+  {
+    "slug": "dhruvi_panchal",
+    "name": "Dr. Dhruvi Panchal",
+    "with_bg": "assets/signatures/with_bg/dhruvi_panchal.png",
+    "no_bg": "assets/signatures/no_bg/dhruvi_panchal.png",
+    "width": 315,
+    "height": 220
+  },
+  {
+    "slug": "nagmani_kumar",
+    "name": "Dr. Nagmani Kumar",
+    "with_bg": "assets/signatures/with_bg/nagmani_kumar.png",
+    "no_bg": "assets/signatures/no_bg/nagmani_kumar.png",
+    "width": 586,
+    "height": 220
+  }
+]
