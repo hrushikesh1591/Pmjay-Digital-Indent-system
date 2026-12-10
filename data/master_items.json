@@ -804,6 +804,457 @@
   },
   {
     "id": 74,
+    "item_name": "Oncomil Protein Powder",
+    "category": "Medication",
+    "unit": "Pack",
+    "mrp": null,
+    "approx_rate": null,
+    "is_returnable": true,
+    "is_mou_covered": false,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 75,
+    "item_name": "Budecort 0.5mg Respule",
+    "category": "Medication",
+    "unit": "Resp",
+    "mrp": null,
+    "approx_rate": null,
+    "is_returnable": true,
+    "is_mou_covered": false,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 76,
+    "item_name": "Flexi Mask Child (RMS)",
+    "category": "Surgical",
+    "unit": "Pc",
+    "mrp": 336.0,
+    "approx_rate": null,
+    "is_returnable": true,
+    "is_mou_covered": false,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 77,
+    "item_name": "Reinforced ET Tube 6.0mm Cuffed",
+    "category": "Surgical",
+    "unit": "Pc",
+    "mrp": 2300.0,
+    "approx_rate": null,
+    "is_returnable": true,
+    "is_mou_covered": false,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 78,
+    "item_name": "Corrugated Drainage Sheet (RMS)",
+    "category": "Surgical",
+    "unit": "Pc",
+    "mrp": 73.0,
+    "approx_rate": null,
+    "is_returnable": true,
+    "is_mou_covered": false,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 79,
+    "item_name": "Micropore 2 inch",
+    "category": "Surgical",
+    "unit": "Roll",
+    "mrp": null,
+    "approx_rate": null,
+    "is_returnable": true,
+    "is_mou_covered": false,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 80,
+    "item_name": "RAE North 5.0mm Cuffed ET Tube",
+    "category": "Surgical",
+    "unit": "Pc",
+    "mrp": 2108.0,
+    "approx_rate": null,
+    "is_returnable": true,
+    "is_mou_covered": false,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 81,
+    "item_name": "RAE North 5.5mm Cuffed ET Tube",
+    "category": "Surgical",
+    "unit": "Pc",
+    "mrp": 2108.0,
+    "approx_rate": null,
+    "is_returnable": true,
+    "is_mou_covered": false,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 82,
+    "item_name": "RAE North 6.0mm Cuffed ET Tube",
+    "category": "Surgical",
+    "unit": "Pc",
+    "mrp": 2108.0,
+    "approx_rate": null,
+    "is_returnable": true,
+    "is_mou_covered": false,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 83,
+    "item_name": "RAE North 8.0mm Cuffed ET Tube",
+    "category": "Surgical",
+    "unit": "Pc",
+    "mrp": 2108.0,
+    "approx_rate": null,
+    "is_returnable": true,
+    "is_mou_covered": false,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 84,
+    "item_name": "Endotracheal Tube Cuffed 6.0mm",
+    "category": "Surgical",
+    "unit": "Pc",
+    "mrp": 437.0,
+    "approx_rate": null,
+    "is_returnable": true,
+    "is_mou_covered": false,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 85,
+    "item_name": "Endotracheal Tube Cuffed 6.5mm",
+    "category": "Surgical",
+    "unit": "Pc",
+    "mrp": 437.0,
+    "approx_rate": null,
+    "is_returnable": true,
+    "is_mou_covered": false,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 86,
+    "item_name": "Endotracheal Tube Cuffed 7.0mm",
+    "category": "Surgical",
+    "unit": "Pc",
+    "mrp": 437.0,
+    "approx_rate": null,
+    "is_returnable": true,
+    "is_mou_covered": false,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 87,
+    "item_name": "Endotracheal Tube Cuffed 7.5mm",
+    "category": "Surgical",
+    "unit": "Pc",
+    "mrp": 437.0,
+    "approx_rate": null,
+    "is_returnable": true,
+    "is_mou_covered": false,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 88,
+    "item_name": "Endotracheal Tube Cuffed 8.0mm",
+    "category": "Surgical",
+    "unit": "Pc",
+    "mrp": 437.0,
+    "approx_rate": null,
+    "is_returnable": true,
+    "is_mou_covered": false,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 89,
+    "item_name": "Endotracheal Tube Cuffed 8.5mm",
+    "category": "Surgical",
+    "unit": "Pc",
+    "mrp": 437.0,
+    "approx_rate": null,
+    "is_returnable": true,
+    "is_mou_covered": false,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 90,
+    "item_name": "Trachea Tee Plus Oxygen Recovery Kit",
+    "category": "Surgical",
+    "unit": "Pc",
+    "mrp": 446.0,
+    "approx_rate": null,
+    "is_returnable": true,
+    "is_mou_covered": false,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 91,
+    "item_name": "Tracheostomy Tube 7.0mm Cuffed",
+    "category": "Surgical",
+    "unit": "Pc",
+    "mrp": 1953.0,
+    "approx_rate": null,
+    "is_returnable": true,
+    "is_mou_covered": false,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 92,
+    "item_name": "Tracheostomy Tube 8.0mm Cuffed",
+    "category": "Surgical",
+    "unit": "Pc",
+    "mrp": 1953.0,
+    "approx_rate": null,
+    "is_returnable": true,
+    "is_mou_covered": false,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 93,
+    "item_name": "Romovac Suction Drain No. 10",
+    "category": "Surgical",
+    "unit": "Pc",
+    "mrp": 1169.0,
+    "approx_rate": null,
+    "is_returnable": true,
+    "is_mou_covered": false,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 94,
+    "item_name": "Romovac Suction Drain No. 14",
+    "category": "Surgical",
+    "unit": "Pc",
+    "mrp": 1169.0,
+    "approx_rate": null,
+    "is_returnable": true,
+    "is_mou_covered": false,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 95,
+    "item_name": "Romovac Suction Drain No. 16",
+    "category": "Surgical",
+    "unit": "Pc",
+    "mrp": 1169.0,
+    "approx_rate": null,
+    "is_returnable": true,
+    "is_mou_covered": false,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 96,
+    "item_name": "Romolene Ryles Tube 16FG",
+    "category": "Surgical",
+    "unit": "Pc",
+    "mrp": 86.0,
+    "approx_rate": null,
+    "is_returnable": true,
+    "is_mou_covered": false,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 97,
+    "item_name": "Extension Tube 100cm",
+    "category": "Surgical",
+    "unit": "Pc",
+    "mrp": 560.0,
+    "approx_rate": null,
+    "is_returnable": true,
+    "is_mou_covered": false,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 98,
+    "item_name": "Merocel Nasal Dressing 8cm",
+    "category": "Surgical",
+    "unit": "Pc",
+    "mrp": null,
+    "approx_rate": null,
+    "is_returnable": true,
+    "is_mou_covered": false,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 99,
+    "item_name": "Inj Pyrolate 10ml (Glycopyrrolate)",
+    "category": "Medication",
+    "unit": "Vial",
+    "mrp": 144.8,
+    "approx_rate": null,
+    "is_returnable": true,
+    "is_mou_covered": false,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 100,
+    "item_name": "5-0 Vicryl Rapide (W9915)",
+    "category": "Suture",
+    "unit": "Foil",
+    "mrp": 938.0,
+    "approx_rate": null,
+    "is_returnable": true,
+    "is_mou_covered": false,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 101,
+    "item_name": "2-0 PDS II (W9133)",
+    "category": "Suture",
+    "unit": "Foil",
+    "mrp": 1110.0,
+    "approx_rate": null,
+    "is_returnable": true,
+    "is_mou_covered": false,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 102,
+    "item_name": "5-0 PDS II (Z1013)",
+    "category": "Suture",
+    "unit": "Foil",
+    "mrp": 881.0,
+    "approx_rate": null,
+    "is_returnable": true,
+    "is_mou_covered": false,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 103,
+    "item_name": "6-0 PDS II (W9093)",
+    "category": "Suture",
+    "unit": "Foil",
+    "mrp": 1121.0,
+    "approx_rate": null,
+    "is_returnable": true,
+    "is_mou_covered": false,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 104,
+    "item_name": "6-0 Vicryl (2670)",
+    "category": "Suture",
+    "unit": "Foil",
+    "mrp": 1302.0,
+    "approx_rate": null,
+    "is_returnable": true,
+    "is_mou_covered": false,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 105,
+    "item_name": "8-0 Ethilon (3708)",
+    "category": "Suture",
+    "unit": "Foil",
+    "mrp": 880.0,
+    "approx_rate": null,
+    "is_returnable": true,
+    "is_mou_covered": false,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 106,
+    "item_name": "7-0 Prolene (8704)",
+    "category": "Suture",
+    "unit": "Foil",
+    "mrp": 1303.0,
+    "approx_rate": null,
+    "is_returnable": true,
+    "is_mou_covered": false,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 107,
+    "item_name": "3-0 Mersilk (5028P)",
+    "category": "Suture",
+    "unit": "Foil",
+    "mrp": 228.0,
+    "approx_rate": null,
+    "is_returnable": true,
+    "is_mou_covered": false,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 108,
+    "item_name": "Turbocort Oral Paste",
+    "category": "Medication",
+    "unit": "Tube",
+    "mrp": 151.5,
+    "approx_rate": null,
+    "is_returnable": true,
+    "is_mou_covered": false,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 109,
+    "item_name": "Inj Levera (Levetiracetam)",
+    "category": "Medication",
+    "unit": "Vial",
+    "mrp": 123.74,
+    "approx_rate": null,
+    "is_returnable": true,
+    "is_mou_covered": false,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 110,
+    "item_name": "Arch Bar 30cm",
+    "category": "Surgical",
+    "unit": "Pc",
+    "mrp": null,
+    "approx_rate": null,
+    "is_returnable": true,
+    "is_mou_covered": false,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 111,
+    "item_name": "Inj Heparin 5000 IU",
+    "category": "Medication",
+    "unit": "Vial",
+    "mrp": 113.0,
+    "approx_rate": null,
+    "is_returnable": true,
+    "is_mou_covered": false,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 112,
+    "item_name": "Inj Heparin 25000 IU",
+    "category": "Medication",
+    "unit": "Vial",
+    "mrp": 322.0,
+    "approx_rate": null,
+    "is_returnable": true,
+    "is_mou_covered": false,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 113,
+    "item_name": "Inj Loxicard (Lignocaine)",
+    "category": "Medication",
+    "unit": "Vial",
+    "mrp": 55.48,
+    "approx_rate": null,
+    "is_returnable": true,
+    "is_mou_covered": false,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 114,
+    "item_name": "Inj Paparin (Papaverine)",
+    "category": "Medication",
+    "unit": "Amp",
+    "mrp": 29.0,
+    "approx_rate": null,
+    "is_returnable": true,
+    "is_mou_covered": false,
+    "source": "Rate Quotation Photo (05.12.2025)"
+  },
+  {
+    "id": 115,
     "item_name": "Pregason M",
     "category": "Medication",
     "unit": "Pc",
@@ -814,7 +1265,7 @@
     "source": "Excel Quotation (01.07.2026)"
   },
   {
-    "id": 75,
+    "id": 116,
     "item_name": "Diominic Dca",
     "category": "Medication",
     "unit": "Pc",
@@ -825,7 +1276,7 @@
     "source": "Excel Quotation (01.07.2026)"
   },
   {
-    "id": 76,
+    "id": 117,
     "item_name": "Heam Up Syrup",
     "category": "Medication",
     "unit": "Bottle",
@@ -836,7 +1287,7 @@
     "source": "Excel Quotation (01.07.2026)"
   },
   {
-    "id": 77,
+    "id": 118,
     "item_name": "Rutoheal D Tab",
     "category": "Medication",
     "unit": "Strip",
@@ -847,7 +1298,7 @@
     "source": "Excel Quotation (01.07.2026)"
   },
   {
-    "id": 78,
+    "id": 119,
     "item_name": "Pot Klor Syrup",
     "category": "Medication",
     "unit": "Bottle",
@@ -858,7 +1309,7 @@
     "source": "Excel Quotation (01.07.2026)"
   },
   {
-    "id": 79,
+    "id": 120,
     "item_name": "Ketorol DT 15 Pack",
     "category": "Medication",
     "unit": "Pc",
@@ -869,7 +1320,7 @@
     "source": "Excel Quotation (01.07.2026)"
   },
   {
-    "id": 80,
+    "id": 121,
     "item_name": "Inj MVI",
     "category": "Medication",
     "unit": "Vial",
@@ -880,7 +1331,7 @@
     "source": "Excel Quotation (01.07.2026)"
   },
   {
-    "id": 81,
+    "id": 122,
     "item_name": "Inj Placentrex",
     "category": "Medication",
     "unit": "Vial",
@@ -891,7 +1342,7 @@
     "source": "Excel Quotation (01.07.2026)"
   },
   {
-    "id": 82,
+    "id": 123,
     "item_name": "Inj Hyaluronidase 1500iu",
     "category": "Medication",
     "unit": "Vial",
@@ -902,7 +1353,7 @@
     "source": "Excel Quotation (01.07.2026)"
   },
   {
-    "id": 83,
+    "id": 124,
     "item_name": "Lox Viscous Syrup 100ml",
     "category": "Medication",
     "unit": "Bottle",
@@ -913,7 +1364,7 @@
     "source": "Excel Quotation (01.07.2026)"
   },
   {
-    "id": 84,
+    "id": 125,
     "item_name": "Lacrigel Eye Ointment (HPMC)",
     "category": "Medication",
     "unit": "Tube",
@@ -924,7 +1375,7 @@
     "source": "Excel Quotation (01.07.2026)"
   },
   {
-    "id": 85,
+    "id": 126,
     "item_name": "Cmc Eyedrop",
     "category": "Medication",
     "unit": "Bottle",
@@ -935,7 +1386,7 @@
     "source": "Excel Quotation (01.07.2026)"
   },
   {
-    "id": 86,
+    "id": 127,
     "item_name": "Rexidin M Forte Gel",
     "category": "Medication",
     "unit": "Tube",
@@ -946,7 +1397,7 @@
     "source": "Excel Quotation (01.07.2026)"
   },
   {
-    "id": 87,
+    "id": 128,
     "item_name": "Pet Safa",
     "category": "Medication",
     "unit": "Pack",
@@ -957,7 +1408,7 @@
     "source": "Excel Quotation (01.07.2026)"
   },
   {
-    "id": 88,
+    "id": 129,
     "item_name": "Sporlac DS Tab 25Pack",
     "category": "Medication",
     "unit": "Strip",
@@ -968,7 +1419,7 @@
     "source": "Excel Quotation (01.07.2026)"
   },
   {
-    "id": 89,
+    "id": 130,
     "item_name": "Hyocimax S Tab",
     "category": "Medication",
     "unit": "Strip",
@@ -979,7 +1430,7 @@
     "source": "Excel Quotation (01.07.2026)"
   },
   {
-    "id": 90,
+    "id": 131,
     "item_name": "Tab Posaconazole 100mg",
     "category": "Medication",
     "unit": "Strip",
@@ -990,7 +1441,7 @@
     "source": "Excel Quotation (01.07.2026)"
   },
   {
-    "id": 91,
+    "id": 132,
     "item_name": "Tab Tocopherol 500mg",
     "category": "Medication",
     "unit": "Strip",
@@ -1001,7 +1452,7 @@
     "source": "Excel Quotation (01.07.2026)"
   },
   {
-    "id": 92,
+    "id": 133,
     "item_name": "Tab Pentaxyfylline 400mg",
     "category": "Medication",
     "unit": "Strip",
@@ -1012,7 +1463,7 @@
     "source": "Excel Quotation (01.07.2026)"
   },
   {
-    "id": 93,
+    "id": 134,
     "item_name": "Tab Voriconazol 200mg",
     "category": "Medication",
     "unit": "Strip",
@@ -1023,7 +1474,7 @@
     "source": "Excel Quotation (01.07.2026)"
   },
   {
-    "id": 94,
+    "id": 135,
     "item_name": "LMWX 60mg inj",
     "category": "Medication",
     "unit": "Vial",
@@ -1034,7 +1485,7 @@
     "source": "Excel Quotation (01.07.2026)"
   },
   {
-    "id": 95,
+    "id": 136,
     "item_name": "Liposomal Amphotericin B 50mg",
     "category": "Medication",
     "unit": "Vial",
@@ -1045,7 +1496,7 @@
     "source": "Excel Quotation (01.07.2026)"
   },
   {
-    "id": 96,
+    "id": 137,
     "item_name": "Fusic Acid Ointment",
     "category": "Medication",
     "unit": "Tube",
@@ -1056,7 +1507,7 @@
     "source": "Excel Quotation (01.07.2026)"
   },
   {
-    "id": 97,
+    "id": 138,
     "item_name": "Mgso4 Powder",
     "category": "Medication",
     "unit": "Pack",
@@ -1067,7 +1518,7 @@
     "source": "Excel Quotation (01.07.2026)"
   },
   {
-    "id": 98,
+    "id": 139,
     "item_name": "Glycerine 50gm",
     "category": "Medication",
     "unit": "Tube",
@@ -1078,7 +1529,7 @@
     "source": "Excel Quotation (01.07.2026)"
   },
   {
-    "id": 99,
+    "id": 140,
     "item_name": "Duolin Nebulizer 5Nos",
     "category": "Medication",
     "unit": "Pack",
@@ -1089,7 +1540,7 @@
     "source": "Excel Quotation (01.07.2026)"
   },
   {
-    "id": 100,
+    "id": 141,
     "item_name": "Hypotonic Saline",
     "category": "Medication",
     "unit": "Bottle",
@@ -1100,7 +1551,7 @@
     "source": "Excel Quotation (01.07.2026)"
   },
   {
-    "id": 101,
+    "id": 142,
     "item_name": "Tab Ultracet",
     "category": "Medication",
     "unit": "Strip",
@@ -1111,7 +1562,7 @@
     "source": "Excel Quotation (01.07.2026)"
   },
   {
-    "id": 102,
+    "id": 143,
     "item_name": "Tab Clindamycin 300mg",
     "category": "Medication",
     "unit": "Strip",
@@ -1122,7 +1573,7 @@
     "source": "Excel Quotation (01.07.2026)"
   },
   {
-    "id": 103,
+    "id": 144,
     "item_name": "Urine Alkalizer",
     "category": "Medication",
     "unit": "Bottle",

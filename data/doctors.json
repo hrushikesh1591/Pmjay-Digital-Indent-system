@@ -24,7 +24,7 @@
     "slug": "khushbu_makwana",
     "name": "Dr. Khushbu Makwana",
     "designation": "Resident Doctor",
-    "reg_no": "G-RES-003",
+    "reg_no": "A20571",
     "default_pin": "1234",
     "signature_with_bg": "assets/signatures/with_bg/khushbu_makwana.png",
     "signature_no_bg": "assets/signatures/no_bg/khushbu_makwana.png"
@@ -34,7 +34,7 @@
     "slug": "shlok_batra",
     "name": "Dr. Shlok Batra",
     "designation": "Resident Doctor",
-    "reg_no": "G-RES-004",
+    "reg_no": "A-24558",
     "default_pin": "1234",
     "signature_with_bg": "assets/signatures/with_bg/shlok_batra.png",
     "signature_no_bg": "assets/signatures/no_bg/shlok_batra.png"
@@ -54,7 +54,7 @@
     "slug": "sudharshan_vp",
     "name": "Dr. Sudharshan VP",
     "designation": "Resident Doctor",
-    "reg_no": "G-RES-006",
+    "reg_no": "A25666",
     "default_pin": "1234",
     "signature_with_bg": "assets/signatures/with_bg/sudharshan_vp.png",
     "signature_no_bg": "assets/signatures/no_bg/sudharshan_vp.png"
@@ -64,7 +64,7 @@
     "slug": "aalek_kharvad",
     "name": "Dr. Aalek Kharvad",
     "designation": "Resident Doctor",
-    "reg_no": "G-RES-007",
+    "reg_no": "A24953",
     "default_pin": "1234",
     "signature_with_bg": "assets/signatures/with_bg/aalek_kharvad.png",
     "signature_no_bg": "assets/signatures/no_bg/aalek_kharvad.png"
@@ -84,7 +84,7 @@
     "slug": "hariprasath",
     "name": "Dr. Hariprasath",
     "designation": "Resident Doctor",
-    "reg_no": "G-RES-009",
+    "reg_no": "42510",
     "default_pin": "1234",
     "signature_with_bg": "assets/signatures/with_bg/hariprasath.png",
     "signature_no_bg": "assets/signatures/no_bg/hariprasath.png"
@@ -94,7 +94,7 @@
     "slug": "dhruvi_panchal",
     "name": "Dr. Dhruvi Panchal",
     "designation": "Resident Doctor",
-    "reg_no": "G-RES-010",
+    "reg_no": "A24748",
     "default_pin": "1234",
     "signature_with_bg": "assets/signatures/with_bg/dhruvi_panchal.png",
     "signature_no_bg": "assets/signatures/no_bg/dhruvi_panchal.png"
