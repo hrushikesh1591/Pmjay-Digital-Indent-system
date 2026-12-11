@@ -313,16 +313,25 @@ def init_db():
                 (d["id"], d["slug"], d["name"], d["designation"], d["reg_no"], d.get("default_pin", "1234"), d["signature_with_bg"], d["signature_no_bg"]),
             )
 
+    items = json.loads((DATA_DIR / "master_items.json").read_text(encoding="utf-8"))
     if conn.execute("SELECT COUNT(*) AS c FROM master_items").fetchone()["c"] == 0:
-        items = json.loads((DATA_DIR / "master_items.json").read_text(encoding="utf-8"))
         for it in items:
             conn.execute(
                 "INSERT INTO master_items (id, item_name, category, unit, mrp, approx_rate, is_returnable, is_mou_covered, source) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (it["id"], it["item_name"], it["category"], it["unit"], it["mrp"], it["approx_rate"], 1 if it["is_returnable"] else 0, 1 if it.get("is_mou_covered") else 0, it["source"]),
             )
+    else:
+        for it in items:
+            conn.execute(
+                "UPDATE master_items SET category = ? WHERE id = ?",
+                (it["category"], it["id"]),
+            )
 
-    if conn.execute("SELECT COUNT(*) AS c FROM surgery_kits").fetchone()["c"] == 0:
-        kits = json.loads((DATA_DIR / "surgery_kits.json").read_text(encoding="utf-8"))
+    kits = json.loads((DATA_DIR / "surgery_kits.json").read_text(encoding="utf-8"))
+    has_new_kits = conn.execute("SELECT COUNT(*) AS c FROM surgery_kits WHERE kit_name = ?", ("Minor Surgery Pack (LA)",)).fetchone()["c"] > 0
+    if not has_new_kits:
+        conn.execute("DELETE FROM kit_items")
+        conn.execute("DELETE FROM surgery_kits")
         item_map = {r["item_name"].lower(): r["id"] for r in conn.execute("SELECT id, item_name FROM master_items").fetchall()}
         for k in kits:
             conn.execute(

@@ -1,36 +1,68 @@
 [
   {
     "id": 1,
-    "kit_name": "Standard OT Surgical Pack",
-    "procedure_type": "OT / General Surgery",
-    "description": "Core intraoperative consumables: cautery, suction, sutures, haemostasis & dressing",
+    "kit_name": "Minor Surgery Pack (LA)",
+    "procedure_type": "OPD / Minor OT (LA)",
+    "description": "Local anesthesia, syringes, haemostasis, and minor sutures for LA procedures",
+    "items": [
+      {"item_name": "Inj Loxicard (Lignocaine)", "qty": 1},
+      {"item_name": "5ml Luer lock syringe", "qty": 2},
+      {"item_name": "10ml Luer lock syringe", "qty": 1},
+      {"item_name": "2304 Vicryl suture", "qty": 1},
+      {"item_name": "3-0 Ethilon", "qty": 1},
+      {"item_name": "Surgicel", "qty": 1},
+      {"item_name": "Haemlock (Themiseal - 1% Feracryllium)", "qty": 1}
+    ]
+  },
+  {
+    "id": 2,
+    "kit_name": "Major Surgery Pack (GA)",
+    "procedure_type": "OT / Major Surgery (GA)",
+    "description": "Core GA intraoperative consumables: cautery, suction, IOBAN, bone wax, drain & sutures",
     "items": [
       {"item_name": "Yankauer suction set", "qty": 1},
       {"item_name": "Cautery pencil", "qty": 1},
       {"item_name": "Cautery tip cleaning pad", "qty": 1},
       {"item_name": "Medimop", "qty": 2},
       {"item_name": "IOBAN", "qty": 1},
+      {"item_name": "Bone wax", "qty": 1},
+      {"item_name": "No. 12 suction drain", "qty": 1},
       {"item_name": "2328 Vicryl suture", "qty": 2},
-      {"item_name": "3-0 Ethilon", "qty": 2},
+      {"item_name": "4-0 Prolene", "qty": 2},
       {"item_name": "Dynaplast", "qty": 1}
     ]
   },
   {
-    "id": 2,
-    "kit_name": "Hemostasis & Bone Surgery Pack",
-    "procedure_type": "Maxillofacial / Ortho",
-    "description": "Bone wax, Surgicel, Haemlock, suction drain and deep sutures",
+    "id": 3,
+    "kit_name": "Supramajor / Flap & Oncology Pack (GA)",
+    "procedure_type": "OT / Supramajor (GA)",
+    "description": "Microvascular anastomosis sutures, ligature clips, heparin, papaverine & neuro/flap support",
     "items": [
-      {"item_name": "Bone wax", "qty": 1},
-      {"item_name": "Surgicel", "qty": 1},
-      {"item_name": "Haemlock (Themiseal - 1% Feracryllium)", "qty": 1},
-      {"item_name": "No. 12 suction drain", "qty": 1},
-      {"item_name": "2304 Vicryl suture", "qty": 2},
-      {"item_name": "4-0 Prolene", "qty": 2}
+      {"item_name": "Ligature clips", "qty": 1},
+      {"item_name": "8-0 Prolene (W8703)", "qty": 2},
+      {"item_name": "8-0 Ethilon (3708)", "qty": 1},
+      {"item_name": "7-0 Prolene (8704)", "qty": 1},
+      {"item_name": "Inj Heparin 5000 IU", "qty": 1},
+      {"item_name": "Inj Paparin (Papaverine)", "qty": 1},
+      {"item_name": "LMWX 60mg inj", "qty": 1}
     ]
   },
   {
-    "id": 3,
+    "id": 4,
+    "kit_name": "GA Airway & Intubation Pack",
+    "procedure_type": "Anesthesia / GA",
+    "description": "RAE/ET airway consumables, suction catheter, filter, reversal & nebulization",
+    "items": [
+      {"item_name": "RAE North 7.0mm Cuffed ET Tube", "qty": 1},
+      {"item_name": "Micro Guard Filter (RMS)", "qty": 1},
+      {"item_name": "Romolene Suction Catheter 14FG", "qty": 2},
+      {"item_name": "Inj Scoline (Succinylcholine)", "qty": 1},
+      {"item_name": "Inj Neostigmine", "qty": 2},
+      {"item_name": "Inj Pyrolate 10ml (Glycopyrrolate)", "qty": 1}
+    ]
+  },
+  {
+    "id": 5,
     "kit_name": "Ward Dressing & Debridement Kit",
     "procedure_type": "Ward / Post-Op",
     "description": "Gamjee roll, Micropore, Crepe bandage, Tegaderm and topical healing gel",
@@ -44,7 +76,7 @@
     ]
   },
   {
-    "id": 4,
+    "id": 6,
     "kit_name": "Post-Op Pain & Recovery Pack",
     "procedure_type": "Post-Op Medication",
     "description": "Standard post-operative analgesics and anti-inflammatory regimen",
@@ -54,6 +86,20 @@
       {"item_name": "Tab Chymoral Forte", "qty": 1},
       {"item_name": "Tab Flammar 3D", "qty": 1},
       {"item_name": "Tab Ultracet", "qty": 1}
+    ]
+  },
+  {
+    "id": 7,
+    "kit_name": "Mucormycosis & Orbital Care Pack",
+    "procedure_type": "Specialised / Orbital",
+    "description": "Antifungal therapy and orbital/ocular protection essentials",
+    "items": [
+      {"item_name": "Liposomal Amphotericin B 50mg", "qty": 1},
+      {"item_name": "Amphotericin gel", "qty": 1},
+      {"item_name": "Tab Posaconazole 100mg", "qty": 1},
+      {"item_name": "Ciprofloxacin eye ointment", "qty": 1},
+      {"item_name": "Lacrigel Eye Ointment (HPMC)", "qty": 1},
+      {"item_name": "Cmc Eyedrop", "qty": 1}
     ]
   }
 ]

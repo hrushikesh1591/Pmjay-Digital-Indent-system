@@ -260,19 +260,32 @@
 
     <!-- ==================== SUPPLIER PORTAL ==================== -->
     <section id="tab-supplier" class="tab-section hidden space-y-4">
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-base sm:text-lg font-bold text-slate-900">Ranchhodrai Medical Store</h2>
-          <p class="text-xs text-slate-500">Issue items (supports partial qty), print Delivery Challan, confirm returns</p>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Ranchhodrai Medical Store — Dashboard</h2>
+            <p class="text-xs text-slate-500">Track New Indents, Active Patients (Issued / Returns / Net Ready) &amp; Closed Patients</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="supplier-search" type="text" placeholder="Search patient, UHID, Dr..." class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs bg-white w-44 sm:w-52" />
+            <select id="supplier-month-filter" class="rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs bg-white"></select>
+            <button id="btn-refresh-supplier" type="button" class="text-xs px-2.5 py-1.5 rounded-xl border border-slate-300 font-semibold">↻</button>
+          </div>
         </div>
-        <div class="flex flex-wrap gap-1.5">
-          <button data-stab="Pending" class="stab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-100 text-amber-900">To Issue (<span id="cnt-pending">0</span>)</button>
+
+        <!-- Supplier Dashboard KPI Cards -->
+        <div id="supplier-kpis" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+
+        <!-- Detailed Status Tabs -->
+        <div class="flex flex-wrap gap-1.5 pt-1 border-t border-slate-100">
+          <button data-stab="Pending" class="stab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-100 text-amber-900">New / To Issue (<span id="cnt-pending">0</span>)</button>
+          <button data-stab="Active" class="stab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">All Active (<span id="cnt-active">0</span>)</button>
           <button data-stab="Return_Pending" class="stab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Returns (<span id="cnt-return">0</span>)</button>
           <button data-stab="Ready_To_Bill" class="stab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Net Summary (<span id="cnt-ready">0</span>)</button>
-          <button data-stab="Billed_Closed" class="stab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Sent to Admin (<span id="cnt-closed">0</span>)</button>
+          <button data-stab="Billed_Closed" class="stab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Closed / Sent (<span id="cnt-closed">0</span>)</button>
         </div>
       </div>
-      <div id="supplier-list" class="space-y-4"></div>
+      <div id="supplier-list" class="space-y-3"></div>
     </section>
 
     <!-- ==================== PM-JAY ADMIN PORTAL ==================== -->
@@ -348,13 +361,17 @@
       <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-base font-bold text-slate-900">Master Item Catalog (<span id="catalog-count">0</span>)</h2>
-          <input id="catalog-filter" type="text" placeholder="Filter catalog..." class="rounded-xl border border-slate-300 px-3 py-1.5 text-sm w-full sm:w-64" />
+          <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+            <select id="catalog-category-filter" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs bg-white flex-1 sm:flex-none"></select>
+            <input id="catalog-filter" type="text" placeholder="Filter catalog..." class="rounded-xl border border-slate-300 px-3 py-1.5 text-sm flex-1 sm:w-56" />
+          </div>
         </div>
         <div class="overflow-x-auto max-h-[420px] overflow-y-auto">
           <table class="w-full text-xs sm:text-sm">
             <thead class="bg-slate-100 text-xs text-slate-600 sticky top-0">
               <tr>
                 <th class="text-left px-3 py-2">Item Name</th>
+                <th class="text-left px-3 py-2">Category</th>
                 <th class="text-left px-3 py-2">Unit</th>
                 <th class="text-right px-3 py-2">Pt. Rate</th>
                 <th class="text-center px-3 py-2">PM-JAY MOU</th>

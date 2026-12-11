@@ -2,7 +2,7 @@
   {
     "id": 1,
     "item_name": "Yankauer suction set",
-    "category": "Surgical",
+    "category": "Major Surgery (GA)",
     "unit": "Pc",
     "mrp": 584.0,
     "approx_rate": 323.0,
@@ -13,7 +13,7 @@
   {
     "id": 2,
     "item_name": "Cautery pencil",
-    "category": "Surgical",
+    "category": "Major Surgery (GA)",
     "unit": "Pc",
     "mrp": 1260.0,
     "approx_rate": 297.0,
@@ -24,7 +24,7 @@
   {
     "id": 3,
     "item_name": "Cautery tip cleaning pad",
-    "category": "Surgical",
+    "category": "Major Surgery (GA)",
     "unit": "Pc",
     "mrp": null,
     "approx_rate": null,
@@ -35,7 +35,7 @@
   {
     "id": 4,
     "item_name": "Dynaplast",
-    "category": "Surgical",
+    "category": "Ward Dressing & Wound Care",
     "unit": "Roll",
     "mrp": 1620.0,
     "approx_rate": 552.0,
@@ -46,7 +46,7 @@
   {
     "id": 5,
     "item_name": "Crepe bandage",
-    "category": "Surgical",
+    "category": "Ward Dressing & Wound Care",
     "unit": "Roll",
     "mrp": 200.0,
     "approx_rate": 102.0,
@@ -57,7 +57,7 @@
   {
     "id": 6,
     "item_name": "Micropore 1 inch",
-    "category": "Surgical",
+    "category": "Ward Dressing & Wound Care",
     "unit": "Roll",
     "mrp": 135.0,
     "approx_rate": 68.0,
@@ -68,7 +68,7 @@
   {
     "id": 7,
     "item_name": "Micropore 3 inch",
-    "category": "Surgical",
+    "category": "Ward Dressing & Wound Care",
     "unit": "Roll",
     "mrp": 369.0,
     "approx_rate": 153.0,
@@ -79,7 +79,7 @@
   {
     "id": 8,
     "item_name": "Transpore 1 inch",
-    "category": "Surgical",
+    "category": "Ward Dressing & Wound Care",
     "unit": "Roll",
     "mrp": 213.0,
     "approx_rate": 72.0,
@@ -90,7 +90,7 @@
   {
     "id": 9,
     "item_name": "Tegaderm",
-    "category": "Surgical",
+    "category": "Ward Dressing & Wound Care",
     "unit": "Pc",
     "mrp": 272.0,
     "approx_rate": 231.0,
@@ -101,7 +101,7 @@
   {
     "id": 10,
     "item_name": "2304 Vicryl suture",
-    "category": "Suture",
+    "category": "Minor Surgery (LA)",
     "unit": "Foil",
     "mrp": 628.0,
     "approx_rate": 533.8,
@@ -112,7 +112,7 @@
   {
     "id": 11,
     "item_name": "2437 Vicryl suture",
-    "category": "Suture",
+    "category": "Major Surgery (GA)",
     "unit": "Foil",
     "mrp": 708.0,
     "approx_rate": 601.8,
@@ -123,7 +123,7 @@
   {
     "id": 12,
     "item_name": "2328 Vicryl suture",
-    "category": "Suture",
+    "category": "Minor Surgery (LA)",
     "unit": "Foil",
     "mrp": 1002.0,
     "approx_rate": 851.7,
@@ -134,7 +134,7 @@
   {
     "id": 13,
     "item_name": "2382 Vicryl suture",
-    "category": "Suture",
+    "category": "Major Surgery (GA)",
     "unit": "Foil",
     "mrp": 1020.0,
     "approx_rate": 867.0,
@@ -145,7 +145,7 @@
   {
     "id": 14,
     "item_name": "2465 Vicryl suture",
-    "category": "Suture",
+    "category": "Major Surgery (GA)",
     "unit": "Foil",
     "mrp": 592.0,
     "approx_rate": 465.0,
@@ -156,7 +156,7 @@
   {
     "id": 15,
     "item_name": "2-0 Ethilon",
-    "category": "Suture",
+    "category": "Major Surgery (GA)",
     "unit": "Foil",
     "mrp": 302.0,
     "approx_rate": 256.7,
@@ -167,7 +167,7 @@
   {
     "id": 16,
     "item_name": "3-0 Ethilon",
-    "category": "Suture",
+    "category": "Minor Surgery (LA)",
     "unit": "Foil",
     "mrp": 222.0,
     "approx_rate": 188.7,
@@ -178,7 +178,7 @@
   {
     "id": 17,
     "item_name": "4-0 Ethilon",
-    "category": "Suture",
+    "category": "Minor Surgery (LA)",
     "unit": "Foil",
     "mrp": 433.0,
     "approx_rate": 368.05,
@@ -189,7 +189,7 @@
   {
     "id": 18,
     "item_name": "5-0 Ethilon",
-    "category": "Suture",
+    "category": "Minor Surgery (LA)",
     "unit": "Foil",
     "mrp": 356.0,
     "approx_rate": 301.0,
@@ -200,7 +200,7 @@
   {
     "id": 19,
     "item_name": "6-0 Ethilon",
-    "category": "Suture",
+    "category": "Major Surgery (GA)",
     "unit": "Foil",
     "mrp": null,
     "approx_rate": null,
@@ -211,7 +211,7 @@
   {
     "id": 20,
     "item_name": "2-0 Prolene",
-    "category": "Suture",
+    "category": "Major Surgery (GA)",
     "unit": "Foil",
     "mrp": 427.0,
     "approx_rate": 362.95,
@@ -222,7 +222,7 @@
   {
     "id": 21,
     "item_name": "3-0 Prolene",
-    "category": "Suture",
+    "category": "Major Surgery (GA)",
     "unit": "Foil",
     "mrp": 470.0,
     "approx_rate": 380.0,
@@ -233,7 +233,7 @@
   {
     "id": 22,
     "item_name": "4-0 Prolene",
-    "category": "Suture",
+    "category": "Major Surgery (GA)",
     "unit": "Foil",
     "mrp": 470.0,
     "approx_rate": 399.5,
@@ -244,7 +244,7 @@
   {
     "id": 23,
     "item_name": "5-0 Prolene",
-    "category": "Suture",
+    "category": "Major Surgery (GA)",
     "unit": "Foil",
     "mrp": 603.0,
     "approx_rate": 510.0,
@@ -255,7 +255,7 @@
   {
     "id": 24,
     "item_name": "6-0 Prolene",
-    "category": "Suture",
+    "category": "Major Surgery (GA)",
     "unit": "Foil",
     "mrp": 603.0,
     "approx_rate": 485.0,
@@ -266,7 +266,7 @@
   {
     "id": 25,
     "item_name": "2-0 Silk suture",
-    "category": "Suture",
+    "category": "Minor Surgery (LA)",
     "unit": "Foil",
     "mrp": 915.0,
     "approx_rate": null,
@@ -277,7 +277,7 @@
   {
     "id": 26,
     "item_name": "Surgicel",
-    "category": "Surgical",
+    "category": "Minor Surgery (LA)",
     "unit": "Pc",
     "mrp": 1944.0,
     "approx_rate": 1652.4,
@@ -288,7 +288,7 @@
   {
     "id": 27,
     "item_name": "Bone wax",
-    "category": "Surgical",
+    "category": "Minor Surgery (LA)",
     "unit": "Pc",
     "mrp": 221.0,
     "approx_rate": 187.85,
@@ -299,7 +299,7 @@
   {
     "id": 28,
     "item_name": "Collagen membrane",
-    "category": "Surgical",
+    "category": "Minor Surgery (LA)",
     "unit": "Pc",
     "mrp": null,
     "approx_rate": null,
@@ -310,7 +310,7 @@
   {
     "id": 29,
     "item_name": "Tab Flammar 3D",
-    "category": "Medication",
+    "category": "Post-Op Meds & Support",
     "unit": "Strip",
     "mrp": 265.31,
     "approx_rate": 224.75,
@@ -321,7 +321,7 @@
   {
     "id": 30,
     "item_name": "Tab Chymoral Forte",
-    "category": "Medication",
+    "category": "Post-Op Meds & Support",
     "unit": "Strip",
     "mrp": 514.12,
     "approx_rate": 435.0,
@@ -332,7 +332,7 @@
   {
     "id": 31,
     "item_name": "Tab Neurek M",
-    "category": "Medication",
+    "category": "Post-Op Meds & Support",
     "unit": "Strip",
     "mrp": null,
     "approx_rate": null,
@@ -343,7 +343,7 @@
   {
     "id": 32,
     "item_name": "Inj Dynapar 75mg",
-    "category": "Medication",
+    "category": "Post-Op Meds & Support",
     "unit": "Amp",
     "mrp": 43.56,
     "approx_rate": 35.66,
@@ -354,7 +354,7 @@
   {
     "id": 33,
     "item_name": "Inj Dexona 8mg",
-    "category": "Medication",
+    "category": "Post-Op Meds & Support",
     "unit": "Vial",
     "mrp": 11.59,
     "approx_rate": 9.85,
@@ -365,7 +365,7 @@
   {
     "id": 34,
     "item_name": "Inj Triamcinolone 40mg",
-    "category": "Medication",
+    "category": "Minor Surgery (LA)",
     "unit": "Vial",
     "mrp": 212.06,
     "approx_rate": 179.5,
@@ -376,7 +376,7 @@
   {
     "id": 35,
     "item_name": "Inj Scoline (Succinylcholine)",
-    "category": "Medication",
+    "category": "Anesthesia & Airway (GA)",
     "unit": "Vial",
     "mrp": 54.7,
     "approx_rate": 46.45,
@@ -387,7 +387,7 @@
   {
     "id": 36,
     "item_name": "Inj Neostigmine",
-    "category": "Medication",
+    "category": "Anesthesia & Airway (GA)",
     "unit": "Amp",
     "mrp": 28.48,
     "approx_rate": 23.75,
@@ -398,7 +398,7 @@
   {
     "id": 37,
     "item_name": "Kenacort gel",
-    "category": "Medication",
+    "category": "Minor Surgery (LA)",
     "unit": "Tube",
     "mrp": 170.34,
     "approx_rate": 144.0,
@@ -409,7 +409,7 @@
   {
     "id": 38,
     "item_name": "Placentrex gel",
-    "category": "Medication",
+    "category": "Minor Surgery (LA)",
     "unit": "Tube",
     "mrp": 202.22,
     "approx_rate": 170.0,
@@ -420,7 +420,7 @@
   {
     "id": 39,
     "item_name": "Amphotericin gel",
-    "category": "Medication",
+    "category": "Mucormycosis & Orbital",
     "unit": "Tube",
     "mrp": 433.0,
     "approx_rate": 368.45,
@@ -431,7 +431,7 @@
   {
     "id": 40,
     "item_name": "Ciprofloxacin eye ointment",
-    "category": "Medication",
+    "category": "Mucormycosis & Orbital",
     "unit": "Tube",
     "mrp": 12.99,
     "approx_rate": 10.91,
@@ -442,7 +442,7 @@
   {
     "id": 41,
     "item_name": "Medimop",
-    "category": "Surgical",
+    "category": "Major Surgery (GA)",
     "unit": "Pack",
     "mrp": 145.0,
     "approx_rate": 123.25,
@@ -453,7 +453,7 @@
   {
     "id": 42,
     "item_name": "Gamjee roll",
-    "category": "Surgical",
+    "category": "Ward Dressing & Wound Care",
     "unit": "Roll",
     "mrp": 450.0,
     "approx_rate": 382.5,
@@ -464,7 +464,7 @@
   {
     "id": 43,
     "item_name": "Epidural catheter",
-    "category": "Surgical",
+    "category": "Supramajor Surgery (GA)",
     "unit": "Pc",
     "mrp": 511.0,
     "approx_rate": 434.0,
@@ -475,7 +475,7 @@
   {
     "id": 44,
     "item_name": "No. 12 suction drain",
-    "category": "Surgical",
+    "category": "Major Surgery (GA)",
     "unit": "Pc",
     "mrp": 629.0,
     "approx_rate": 395.0,
@@ -486,7 +486,7 @@
   {
     "id": 45,
     "item_name": "No. 8 suction drain",
-    "category": "Surgical",
+    "category": "Major Surgery (GA)",
     "unit": "Pc",
     "mrp": 629.0,
     "approx_rate": 323.0,
@@ -497,7 +497,7 @@
   {
     "id": 46,
     "item_name": "IOBAN",
-    "category": "Surgical",
+    "category": "Major Surgery (GA)",
     "unit": "Pc",
     "mrp": 1870.0,
     "approx_rate": 1590.0,
@@ -508,7 +508,7 @@
   {
     "id": 47,
     "item_name": "Ligature clips",
-    "category": "Surgical",
+    "category": "Supramajor Surgery (GA)",
     "unit": "Pack",
     "mrp": null,
     "approx_rate": null,
@@ -519,7 +519,7 @@
   {
     "id": 48,
     "item_name": "Surgical scale and marker",
-    "category": "Surgical",
+    "category": "Major Surgery (GA)",
     "unit": "Pc",
     "mrp": 356.0,
     "approx_rate": 212.5,
@@ -530,7 +530,7 @@
   {
     "id": 49,
     "item_name": "50ml Luer lock syringe",
-    "category": "Surgical",
+    "category": "Major Surgery (GA)",
     "unit": "Pc",
     "mrp": 199.0,
     "approx_rate": 169.15,
@@ -541,7 +541,7 @@
   {
     "id": 50,
     "item_name": "20ml Luer lock syringe",
-    "category": "Surgical",
+    "category": "Major Surgery (GA)",
     "unit": "Pc",
     "mrp": 52.0,
     "approx_rate": 27.2,
@@ -552,7 +552,7 @@
   {
     "id": 51,
     "item_name": "10ml Luer lock syringe",
-    "category": "Surgical",
+    "category": "Minor Surgery (LA)",
     "unit": "Pc",
     "mrp": 47.0,
     "approx_rate": 39.95,
@@ -563,7 +563,7 @@
   {
     "id": 52,
     "item_name": "5ml Luer lock syringe",
-    "category": "Surgical",
+    "category": "Minor Surgery (LA)",
     "unit": "Pc",
     "mrp": 26.0,
     "approx_rate": 24.22,
@@ -574,7 +574,7 @@
   {
     "id": 53,
     "item_name": "Inj Viscosafe (Sodium hyaluronate)",
-    "category": "Medication",
+    "category": "Mucormycosis & Orbital",
     "unit": "Syringe",
     "mrp": 919.8,
     "approx_rate": 785.0,
@@ -585,7 +585,7 @@
   {
     "id": 54,
     "item_name": "Haemlock (Themiseal - 1% Feracryllium)",
-    "category": "Medication",
+    "category": "Minor Surgery (LA)",
     "unit": "Bottle",
     "mrp": 541.42,
     "approx_rate": 475.0,
@@ -596,7 +596,7 @@
   {
     "id": 55,
     "item_name": "8-0 Prolene (W8703)",
-    "category": "Suture",
+    "category": "Supramajor Surgery (GA)",
     "unit": "Foil",
     "mrp": 1630.0,
     "approx_rate": null,
@@ -607,7 +607,7 @@
   {
     "id": 56,
     "item_name": "RAE North 6.5mm Cuffed ET Tube",
-    "category": "Surgical",
+    "category": "Anesthesia & Airway (GA)",
     "unit": "Pc",
     "mrp": 2108.0,
     "approx_rate": null,
@@ -618,7 +618,7 @@
   {
     "id": 57,
     "item_name": "RAE North 7.0mm Cuffed ET Tube",
-    "category": "Surgical",
+    "category": "Anesthesia & Airway (GA)",
     "unit": "Pc",
     "mrp": 2108.0,
     "approx_rate": null,
@@ -629,7 +629,7 @@
   {
     "id": 58,
     "item_name": "RAE North 7.5mm Cuffed ET Tube",
-    "category": "Surgical",
+    "category": "Anesthesia & Airway (GA)",
     "unit": "Pc",
     "mrp": 2108.0,
     "approx_rate": null,
@@ -640,7 +640,7 @@
   {
     "id": 59,
     "item_name": "Reinforced ET Tube 5.0mm Cuffed",
-    "category": "Surgical",
+    "category": "Anesthesia & Airway (GA)",
     "unit": "Pc",
     "mrp": 2209.0,
     "approx_rate": null,
@@ -651,7 +651,7 @@
   {
     "id": 60,
     "item_name": "Reinforced ET Tube 5.5mm Cuffed",
-    "category": "Surgical",
+    "category": "Anesthesia & Airway (GA)",
     "unit": "Pc",
     "mrp": 2209.0,
     "approx_rate": null,
@@ -662,7 +662,7 @@
   {
     "id": 61,
     "item_name": "Reinforced ET Tube 6.5mm Cuffed",
-    "category": "Surgical",
+    "category": "Anesthesia & Airway (GA)",
     "unit": "Pc",
     "mrp": 2300.0,
     "approx_rate": null,
@@ -673,7 +673,7 @@
   {
     "id": 62,
     "item_name": "Reinforced ET Tube 7.0mm Cuffed",
-    "category": "Surgical",
+    "category": "Anesthesia & Airway (GA)",
     "unit": "Pc",
     "mrp": 2300.0,
     "approx_rate": null,
@@ -684,7 +684,7 @@
   {
     "id": 63,
     "item_name": "Reinforced ET Tube 7.5mm Cuffed",
-    "category": "Surgical",
+    "category": "Anesthesia & Airway (GA)",
     "unit": "Pc",
     "mrp": 2300.0,
     "approx_rate": null,
@@ -695,7 +695,7 @@
   {
     "id": 64,
     "item_name": "Reinforced ET Tube 8.0mm Cuffed",
-    "category": "Surgical",
+    "category": "Anesthesia & Airway (GA)",
     "unit": "Pc",
     "mrp": 2300.0,
     "approx_rate": null,
@@ -706,7 +706,7 @@
   {
     "id": 65,
     "item_name": "Tracheostomy Tube 6.0mm Cuffed",
-    "category": "Surgical",
+    "category": "Anesthesia & Airway (GA)",
     "unit": "Pc",
     "mrp": 1898.0,
     "approx_rate": null,
@@ -717,7 +717,7 @@
   {
     "id": 66,
     "item_name": "Tracheostomy Tube 6.5mm Cuffed",
-    "category": "Surgical",
+    "category": "Anesthesia & Airway (GA)",
     "unit": "Pc",
     "mrp": 1898.0,
     "approx_rate": null,
@@ -728,7 +728,7 @@
   {
     "id": 67,
     "item_name": "Tracheostomy Tube 7.5mm Cuffed",
-    "category": "Surgical",
+    "category": "Anesthesia & Airway (GA)",
     "unit": "Pc",
     "mrp": 1898.0,
     "approx_rate": null,
@@ -739,7 +739,7 @@
   {
     "id": 68,
     "item_name": "Flexi Mask Adult (RMS)",
-    "category": "Surgical",
+    "category": "Anesthesia & Airway (GA)",
     "unit": "Pc",
     "mrp": 368.0,
     "approx_rate": null,
@@ -750,7 +750,7 @@
   {
     "id": 69,
     "item_name": "Disposable Needle 18G x 1.5\"",
-    "category": "Surgical",
+    "category": "Minor Surgery (LA)",
     "unit": "Box",
     "mrp": 338.0,
     "approx_rate": null,
@@ -761,7 +761,7 @@
   {
     "id": 70,
     "item_name": "Power Drool / Suction Tubing (RMS)",
-    "category": "Surgical",
+    "category": "Major Surgery (GA)",
     "unit": "Pc",
     "mrp": 322.0,
     "approx_rate": null,
@@ -772,7 +772,7 @@
   {
     "id": 71,
     "item_name": "Micro Guard Filter (RMS)",
-    "category": "Surgical",
+    "category": "Anesthesia & Airway (GA)",
     "unit": "Pc",
     "mrp": 1427.0,
     "approx_rate": null,
@@ -783,7 +783,7 @@
   {
     "id": 72,
     "item_name": "Scalp Vein Set 22G (Unolock)",
-    "category": "Surgical",
+    "category": "Major Surgery (GA)",
     "unit": "Pc",
     "mrp": 21.99,
     "approx_rate": null,
@@ -794,7 +794,7 @@
   {
     "id": 73,
     "item_name": "Romolene Suction Catheter 14FG",
-    "category": "Surgical",
+    "category": "Anesthesia & Airway (GA)",
     "unit": "Pc",
     "mrp": 79.5,
     "approx_rate": null,
@@ -805,7 +805,7 @@
   {
     "id": 74,
     "item_name": "Oncomil Protein Powder",
-    "category": "Medication",
+    "category": "Post-Op Meds & Support",
     "unit": "Pack",
     "mrp": null,
     "approx_rate": null,
@@ -816,7 +816,7 @@
   {
     "id": 75,
     "item_name": "Budecort 0.5mg Respule",
-    "category": "Medication",
+    "category": "Anesthesia & Airway (GA)",
     "unit": "Resp",
     "mrp": null,
     "approx_rate": null,
@@ -827,7 +827,7 @@
   {
     "id": 76,
     "item_name": "Flexi Mask Child (RMS)",
-    "category": "Surgical",
+    "category": "Anesthesia & Airway (GA)",
     "unit": "Pc",
     "mrp": 336.0,
     "approx_rate": null,
@@ -838,7 +838,7 @@
   {
     "id": 77,
     "item_name": "Reinforced ET Tube 6.0mm Cuffed",
-    "category": "Surgical",
+    "category": "Anesthesia & Airway (GA)",
     "unit": "Pc",
     "mrp": 2300.0,
     "approx_rate": null,
@@ -849,7 +849,7 @@
   {
     "id": 78,
     "item_name": "Corrugated Drainage Sheet (RMS)",
-    "category": "Surgical",
+    "category": "Minor Surgery (LA)",
     "unit": "Pc",
     "mrp": 73.0,
     "approx_rate": null,
@@ -860,7 +860,7 @@
   {
     "id": 79,
     "item_name": "Micropore 2 inch",
-    "category": "Surgical",
+    "category": "Ward Dressing & Wound Care",
     "unit": "Roll",
     "mrp": null,
     "approx_rate": null,
@@ -871,7 +871,7 @@
   {
     "id": 80,
     "item_name": "RAE North 5.0mm Cuffed ET Tube",
-    "category": "Surgical",
+    "category": "Anesthesia & Airway (GA)",
     "unit": "Pc",
     "mrp": 2108.0,
     "approx_rate": null,
@@ -882,7 +882,7 @@
   {
     "id": 81,
     "item_name": "RAE North 5.5mm Cuffed ET Tube",
-    "category": "Surgical",
+    "category": "Anesthesia & Airway (GA)",
     "unit": "Pc",
     "mrp": 2108.0,
     "approx_rate": null,
@@ -893,7 +893,7 @@
   {
     "id": 82,
     "item_name": "RAE North 6.0mm Cuffed ET Tube",
-    "category": "Surgical",
+    "category": "Anesthesia & Airway (GA)",
     "unit": "Pc",
     "mrp": 2108.0,
     "approx_rate": null,
@@ -904,7 +904,7 @@
   {
     "id": 83,
     "item_name": "RAE North 8.0mm Cuffed ET Tube",
-    "category": "Surgical",
+    "category": "Anesthesia & Airway (GA)",
     "unit": "Pc",
     "mrp": 2108.0,
     "approx_rate": null,
@@ -915,7 +915,7 @@
   {
     "id": 84,
     "item_name": "Endotracheal Tube Cuffed 6.0mm",
-    "category": "Surgical",
+    "category": "Anesthesia & Airway (GA)",
     "unit": "Pc",
     "mrp": 437.0,
     "approx_rate": null,
@@ -926,7 +926,7 @@
   {
     "id": 85,
     "item_name": "Endotracheal Tube Cuffed 6.5mm",
-    "category": "Surgical",
+    "category": "Anesthesia & Airway (GA)",
     "unit": "Pc",
     "mrp": 437.0,
     "approx_rate": null,
@@ -937,7 +937,7 @@
   {
     "id": 86,
     "item_name": "Endotracheal Tube Cuffed 7.0mm",
-    "category": "Surgical",
+    "category": "Anesthesia & Airway (GA)",
     "unit": "Pc",
     "mrp": 437.0,
     "approx_rate": null,
@@ -948,7 +948,7 @@
   {
     "id": 87,
     "item_name": "Endotracheal Tube Cuffed 7.5mm",
-    "category": "Surgical",
+    "category": "Anesthesia & Airway (GA)",
     "unit": "Pc",
     "mrp": 437.0,
     "approx_rate": null,
@@ -959,7 +959,7 @@
   {
     "id": 88,
     "item_name": "Endotracheal Tube Cuffed 8.0mm",
-    "category": "Surgical",
+    "category": "Anesthesia & Airway (GA)",
     "unit": "Pc",
     "mrp": 437.0,
     "approx_rate": null,
@@ -970,7 +970,7 @@
   {
     "id": 89,
     "item_name": "Endotracheal Tube Cuffed 8.5mm",
-    "category": "Surgical",
+    "category": "Anesthesia & Airway (GA)",
     "unit": "Pc",
     "mrp": 437.0,
     "approx_rate": null,
@@ -981,7 +981,7 @@
   {
     "id": 90,
     "item_name": "Trachea Tee Plus Oxygen Recovery Kit",
-    "category": "Surgical",
+    "category": "Anesthesia & Airway (GA)",
     "unit": "Pc",
     "mrp": 446.0,
     "approx_rate": null,
@@ -992,7 +992,7 @@
   {
     "id": 91,
     "item_name": "Tracheostomy Tube 7.0mm Cuffed",
-    "category": "Surgical",
+    "category": "Anesthesia & Airway (GA)",
     "unit": "Pc",
     "mrp": 1953.0,
     "approx_rate": null,
@@ -1003,7 +1003,7 @@
   {
     "id": 92,
     "item_name": "Tracheostomy Tube 8.0mm Cuffed",
-    "category": "Surgical",
+    "category": "Anesthesia & Airway (GA)",
     "unit": "Pc",
     "mrp": 1953.0,
     "approx_rate": null,
@@ -1014,7 +1014,7 @@
   {
     "id": 93,
     "item_name": "Romovac Suction Drain No. 10",
-    "category": "Surgical",
+    "category": "Major Surgery (GA)",
     "unit": "Pc",
     "mrp": 1169.0,
     "approx_rate": null,
@@ -1025,7 +1025,7 @@
   {
     "id": 94,
     "item_name": "Romovac Suction Drain No. 14",
-    "category": "Surgical",
+    "category": "Major Surgery (GA)",
     "unit": "Pc",
     "mrp": 1169.0,
     "approx_rate": null,
@@ -1036,7 +1036,7 @@
   {
     "id": 95,
     "item_name": "Romovac Suction Drain No. 16",
-    "category": "Surgical",
+    "category": "Major Surgery (GA)",
     "unit": "Pc",
     "mrp": 1169.0,
     "approx_rate": null,
@@ -1047,7 +1047,7 @@
   {
     "id": 96,
     "item_name": "Romolene Ryles Tube 16FG",
-    "category": "Surgical",
+    "category": "Major Surgery (GA)",
     "unit": "Pc",
     "mrp": 86.0,
     "approx_rate": null,
@@ -1058,7 +1058,7 @@
   {
     "id": 97,
     "item_name": "Extension Tube 100cm",
-    "category": "Surgical",
+    "category": "Major Surgery (GA)",
     "unit": "Pc",
     "mrp": 560.0,
     "approx_rate": null,
@@ -1069,7 +1069,7 @@
   {
     "id": 98,
     "item_name": "Merocel Nasal Dressing 8cm",
-    "category": "Surgical",
+    "category": "Major Surgery (GA)",
     "unit": "Pc",
     "mrp": null,
     "approx_rate": null,
@@ -1080,7 +1080,7 @@
   {
     "id": 99,
     "item_name": "Inj Pyrolate 10ml (Glycopyrrolate)",
-    "category": "Medication",
+    "category": "Anesthesia & Airway (GA)",
     "unit": "Vial",
     "mrp": 144.8,
     "approx_rate": null,
@@ -1091,7 +1091,7 @@
   {
     "id": 100,
     "item_name": "5-0 Vicryl Rapide (W9915)",
-    "category": "Suture",
+    "category": "Minor Surgery (LA)",
     "unit": "Foil",
     "mrp": 938.0,
     "approx_rate": null,
@@ -1102,7 +1102,7 @@
   {
     "id": 101,
     "item_name": "2-0 PDS II (W9133)",
-    "category": "Suture",
+    "category": "Major Surgery (GA)",
     "unit": "Foil",
     "mrp": 1110.0,
     "approx_rate": null,
@@ -1113,7 +1113,7 @@
   {
     "id": 102,
     "item_name": "5-0 PDS II (Z1013)",
-    "category": "Suture",
+    "category": "Major Surgery (GA)",
     "unit": "Foil",
     "mrp": 881.0,
     "approx_rate": null,
@@ -1124,7 +1124,7 @@
   {
     "id": 103,
     "item_name": "6-0 PDS II (W9093)",
-    "category": "Suture",
+    "category": "Major Surgery (GA)",
     "unit": "Foil",
     "mrp": 1121.0,
     "approx_rate": null,
@@ -1135,7 +1135,7 @@
   {
     "id": 104,
     "item_name": "6-0 Vicryl (2670)",
-    "category": "Suture",
+    "category": "Major Surgery (GA)",
     "unit": "Foil",
     "mrp": 1302.0,
     "approx_rate": null,
@@ -1146,7 +1146,7 @@
   {
     "id": 105,
     "item_name": "8-0 Ethilon (3708)",
-    "category": "Suture",
+    "category": "Supramajor Surgery (GA)",
     "unit": "Foil",
     "mrp": 880.0,
     "approx_rate": null,
@@ -1157,7 +1157,7 @@
   {
     "id": 106,
     "item_name": "7-0 Prolene (8704)",
-    "category": "Suture",
+    "category": "Supramajor Surgery (GA)",
     "unit": "Foil",
     "mrp": 1303.0,
     "approx_rate": null,
@@ -1168,7 +1168,7 @@
   {
     "id": 107,
     "item_name": "3-0 Mersilk (5028P)",
-    "category": "Suture",
+    "category": "Minor Surgery (LA)",
     "unit": "Foil",
     "mrp": 228.0,
     "approx_rate": null,
@@ -1179,7 +1179,7 @@
   {
     "id": 108,
     "item_name": "Turbocort Oral Paste",
-    "category": "Medication",
+    "category": "Minor Surgery (LA)",
     "unit": "Tube",
     "mrp": 151.5,
     "approx_rate": null,
@@ -1190,7 +1190,7 @@
   {
     "id": 109,
     "item_name": "Inj Levera (Levetiracetam)",
-    "category": "Medication",
+    "category": "Supramajor Surgery (GA)",
     "unit": "Vial",
     "mrp": 123.74,
     "approx_rate": null,
@@ -1201,7 +1201,7 @@
   {
     "id": 110,
     "item_name": "Arch Bar 30cm",
-    "category": "Surgical",
+    "category": "Minor Surgery (LA)",
     "unit": "Pc",
     "mrp": null,
     "approx_rate": null,
@@ -1212,7 +1212,7 @@
   {
     "id": 111,
     "item_name": "Inj Heparin 5000 IU",
-    "category": "Medication",
+    "category": "Supramajor Surgery (GA)",
     "unit": "Vial",
     "mrp": 113.0,
     "approx_rate": null,
@@ -1223,7 +1223,7 @@
   {
     "id": 112,
     "item_name": "Inj Heparin 25000 IU",
-    "category": "Medication",
+    "category": "Supramajor Surgery (GA)",
     "unit": "Vial",
     "mrp": 322.0,
     "approx_rate": null,
@@ -1234,7 +1234,7 @@
   {
     "id": 113,
     "item_name": "Inj Loxicard (Lignocaine)",
-    "category": "Medication",
+    "category": "Minor Surgery (LA)",
     "unit": "Vial",
     "mrp": 55.48,
     "approx_rate": null,
@@ -1245,7 +1245,7 @@
   {
     "id": 114,
     "item_name": "Inj Paparin (Papaverine)",
-    "category": "Medication",
+    "category": "Supramajor Surgery (GA)",
     "unit": "Amp",
     "mrp": 29.0,
     "approx_rate": null,
@@ -1256,7 +1256,7 @@
   {
     "id": 115,
     "item_name": "Pregason M",
-    "category": "Medication",
+    "category": "Post-Op Meds & Support",
     "unit": "Pc",
     "mrp": 98.63,
     "approx_rate": 82.85,
@@ -1267,7 +1267,7 @@
   {
     "id": 116,
     "item_name": "Diominic Dca",
-    "category": "Medication",
+    "category": "Post-Op Meds & Support",
     "unit": "Pc",
     "mrp": 44.0,
     "approx_rate": 36.96,
@@ -1278,7 +1278,7 @@
   {
     "id": 117,
     "item_name": "Heam Up Syrup",
-    "category": "Medication",
+    "category": "Post-Op Meds & Support",
     "unit": "Bottle",
     "mrp": 200.63,
     "approx_rate": 169.42,
@@ -1289,7 +1289,7 @@
   {
     "id": 118,
     "item_name": "Rutoheal D Tab",
-    "category": "Medication",
+    "category": "Post-Op Meds & Support",
     "unit": "Strip",
     "mrp": 299.06,
     "approx_rate": 253.17,
@@ -1300,7 +1300,7 @@
   {
     "id": 119,
     "item_name": "Pot Klor Syrup",
-    "category": "Medication",
+    "category": "Post-Op Meds & Support",
     "unit": "Bottle",
     "mrp": 64.1,
     "approx_rate": 53.84,
@@ -1311,7 +1311,7 @@
   {
     "id": 120,
     "item_name": "Ketorol DT 15 Pack",
-    "category": "Medication",
+    "category": "Post-Op Meds & Support",
     "unit": "Pc",
     "mrp": 182.78,
     "approx_rate": 153.54,
@@ -1322,7 +1322,7 @@
   {
     "id": 121,
     "item_name": "Inj MVI",
-    "category": "Medication",
+    "category": "Post-Op Meds & Support",
     "unit": "Vial",
     "mrp": 31.17,
     "approx_rate": 26.1,
@@ -1333,7 +1333,7 @@
   {
     "id": 122,
     "item_name": "Inj Placentrex",
-    "category": "Medication",
+    "category": "Minor Surgery (LA)",
     "unit": "Vial",
     "mrp": 126.73,
     "approx_rate": 105.41,
@@ -1344,7 +1344,7 @@
   {
     "id": 123,
     "item_name": "Inj Hyaluronidase 1500iu",
-    "category": "Medication",
+    "category": "Minor Surgery (LA)",
     "unit": "Vial",
     "mrp": 242.42,
     "approx_rate": 203.63,
@@ -1355,7 +1355,7 @@
   {
     "id": 124,
     "item_name": "Lox Viscous Syrup 100ml",
-    "category": "Medication",
+    "category": "Minor Surgery (LA)",
     "unit": "Bottle",
     "mrp": 75.1,
     "approx_rate": 63.4,
@@ -1366,7 +1366,7 @@
   {
     "id": 125,
     "item_name": "Lacrigel Eye Ointment (HPMC)",
-    "category": "Medication",
+    "category": "Mucormycosis & Orbital",
     "unit": "Tube",
     "mrp": 110.63,
     "approx_rate": 92.93,
@@ -1377,7 +1377,7 @@
   {
     "id": 126,
     "item_name": "Cmc Eyedrop",
-    "category": "Medication",
+    "category": "Mucormycosis & Orbital",
     "unit": "Bottle",
     "mrp": 131.35,
     "approx_rate": 110.33,
@@ -1388,7 +1388,7 @@
   {
     "id": 127,
     "item_name": "Rexidin M Forte Gel",
-    "category": "Medication",
+    "category": "Minor Surgery (LA)",
     "unit": "Tube",
     "mrp": 92.72,
     "approx_rate": 78.3,
@@ -1399,7 +1399,7 @@
   {
     "id": 128,
     "item_name": "Pet Safa",
-    "category": "Medication",
+    "category": "Post-Op Meds & Support",
     "unit": "Pack",
     "mrp": 125.0,
     "approx_rate": 105.75,
@@ -1410,7 +1410,7 @@
   {
     "id": 129,
     "item_name": "Sporlac DS Tab 25Pack",
-    "category": "Medication",
+    "category": "Post-Op Meds & Support",
     "unit": "Strip",
     "mrp": 224.16,
     "approx_rate": 188.29,
@@ -1421,7 +1421,7 @@
   {
     "id": 130,
     "item_name": "Hyocimax S Tab",
-    "category": "Medication",
+    "category": "Post-Op Meds & Support",
     "unit": "Strip",
     "mrp": 63.63,
     "approx_rate": 53.5,
@@ -1432,7 +1432,7 @@
   {
     "id": 131,
     "item_name": "Tab Posaconazole 100mg",
-    "category": "Medication",
+    "category": "Mucormycosis & Orbital",
     "unit": "Strip",
     "mrp": 8992.0,
     "approx_rate": 1720.0,
@@ -1443,7 +1443,7 @@
   {
     "id": 132,
     "item_name": "Tab Tocopherol 500mg",
-    "category": "Medication",
+    "category": "Post-Op Meds & Support",
     "unit": "Strip",
     "mrp": 112.18,
     "approx_rate": 93.11,
@@ -1454,7 +1454,7 @@
   {
     "id": 133,
     "item_name": "Tab Pentaxyfylline 400mg",
-    "category": "Medication",
+    "category": "Post-Op Meds & Support",
     "unit": "Strip",
     "mrp": 85.68,
     "approx_rate": 71.97,
@@ -1465,7 +1465,7 @@
   {
     "id": 134,
     "item_name": "Tab Voriconazol 200mg",
-    "category": "Medication",
+    "category": "Mucormycosis & Orbital",
     "unit": "Strip",
     "mrp": 4429.69,
     "approx_rate": 420.0,
@@ -1476,7 +1476,7 @@
   {
     "id": 135,
     "item_name": "LMWX 60mg inj",
-    "category": "Medication",
+    "category": "Supramajor Surgery (GA)",
     "unit": "Vial",
     "mrp": 710.76,
     "approx_rate": 304.0,
@@ -1487,7 +1487,7 @@
   {
     "id": 136,
     "item_name": "Liposomal Amphotericin B 50mg",
-    "category": "Medication",
+    "category": "Mucormycosis & Orbital",
     "unit": "Vial",
     "mrp": 6980.64,
     "approx_rate": 1410.0,
@@ -1498,7 +1498,7 @@
   {
     "id": 137,
     "item_name": "Fusic Acid Ointment",
-    "category": "Medication",
+    "category": "Ward Dressing & Wound Care",
     "unit": "Tube",
     "mrp": 52.0,
     "approx_rate": 43.68,
@@ -1509,7 +1509,7 @@
   {
     "id": 138,
     "item_name": "Mgso4 Powder",
-    "category": "Medication",
+    "category": "Ward Dressing & Wound Care",
     "unit": "Pack",
     "mrp": 25.0,
     "approx_rate": 21.0,
@@ -1520,7 +1520,7 @@
   {
     "id": 139,
     "item_name": "Glycerine 50gm",
-    "category": "Medication",
+    "category": "Ward Dressing & Wound Care",
     "unit": "Tube",
     "mrp": 50.0,
     "approx_rate": 42.1,
@@ -1531,7 +1531,7 @@
   {
     "id": 140,
     "item_name": "Duolin Nebulizer 5Nos",
-    "category": "Medication",
+    "category": "Anesthesia & Airway (GA)",
     "unit": "Pack",
     "mrp": 137.15,
     "approx_rate": 115.9,
@@ -1542,7 +1542,7 @@
   {
     "id": 141,
     "item_name": "Hypotonic Saline",
-    "category": "Medication",
+    "category": "Post-Op Meds & Support",
     "unit": "Bottle",
     "mrp": null,
     "approx_rate": null,
@@ -1553,7 +1553,7 @@
   {
     "id": 142,
     "item_name": "Tab Ultracet",
-    "category": "Medication",
+    "category": "Post-Op Meds & Support",
     "unit": "Strip",
     "mrp": 296.0,
     "approx_rate": 251.0,
@@ -1564,7 +1564,7 @@
   {
     "id": 143,
     "item_name": "Tab Clindamycin 300mg",
-    "category": "Medication",
+    "category": "Post-Op Meds & Support",
     "unit": "Strip",
     "mrp": 297.6,
     "approx_rate": 251.6,
@@ -1575,7 +1575,7 @@
   {
     "id": 144,
     "item_name": "Urine Alkalizer",
-    "category": "Medication",
+    "category": "Post-Op Meds & Support",
     "unit": "Bottle",
     "mrp": 130.43,
     "approx_rate": 109.87,

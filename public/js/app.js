@@ -13,6 +13,8 @@ const state = {
   patientType: 'PMJAY', // 'PMJAY' | 'NON_PMJAY'
   draftItems: [], // { item_id, item_name, unit, approx_rate, is_mou_covered, qty }
   supplierTab: 'Pending',
+  supplierSearch: '',
+  supplierExpanded: new Set(),
   pmjayAdminTab: 'Final_Bills',
   sigMode: 'with_bg',
   selectedMonth: '',
@@ -166,8 +168,10 @@ $('#gate-choose-supplier').addEventListener('click', () => {
 $('#gate-choose-pmjay-admin').addEventListener('click', () => {
   if (state.isAdmin) {
     state.role = 'pmjay-admin';
-    $('#header-role-label').textContent = 'PM-JAY Admin Portal';
+    $('#header-role-label').textContent = 'PM-JAY Admin Portal (Read-Only Records)';
     $('#btn-switch-portal').classList.remove('hidden');
+    syncBottomNavLabels();
+    setBottomNavActive(1);
     showTab('pmjay-admin');
     renderPmjayAdminPortal();
     return;
@@ -186,13 +190,12 @@ $('#gate-choose-pmjay-admin').addEventListener('click', () => {
         body: JSON.stringify({ role: 'admin', pin: $('#pmjay-admin-pin-inp').value.trim() }),
       });
       closeModal();
-      state.isAdmin = true;
       state.role = 'pmjay-admin';
-      $('#admin-nav-bar').classList.remove('hidden');
-      $('#signatures-admin-card').classList.remove('hidden');
-      $('#btn-admin-unlock').textContent = 'Admin Active';
-      $('#header-role-label').textContent = 'PM-JAY Admin Portal';
+      $('#admin-nav-bar').classList.add('hidden');
+      $('#header-role-label').textContent = 'PM-JAY Admin Portal (Read-Only Records)';
       $('#btn-switch-portal').classList.remove('hidden');
+      syncBottomNavLabels();
+      setBottomNavActive(1);
       showTab('pmjay-admin');
       renderPmjayAdminPortal();
       showToast('PM-JAY Admin Portal unlocked');
@@ -365,6 +368,8 @@ function renderMonthFilters() {
   const options = `<option value="">All Months</option>` + months.map((m) => `<option value="${m}" ${state.selectedMonth === m ? 'selected' : ''}>${m}</option>`).join('');
   $('#doc-month-filter').innerHTML = options;
   $('#audit-month-filter').innerHTML = options;
+  const supFilter = $('#supplier-month-filter');
+  if (supFilter) supFilter.innerHTML = options;
   const paFilter = $('#pmjay-admin-month-filter');
   if (paFilter) paFilter.innerHTML = options;
   $('#btn-export-csv').href = state.selectedMonth ? `/api/export/csv?month=${encodeURIComponent(state.selectedMonth)}` : '/api/export/csv';
@@ -377,6 +382,15 @@ $('#doc-month-filter').addEventListener('change', (e) => {
 $('#audit-month-filter').addEventListener('change', (e) => {
   state.selectedMonth = e.target.value;
   loadIndents();
+});
+$('#supplier-month-filter').addEventListener('change', (e) => {
+  state.selectedMonth = e.target.value;
+  loadIndents();
+});
+$('#btn-refresh-supplier').addEventListener('click', loadIndents);
+$('#supplier-search').addEventListener('input', (e) => {
+  state.supplierSearch = e.target.value.trim().toLowerCase();
+  renderSupplierPortal();
 });
 $('#pmjay-admin-month-filter').addEventListener('change', (e) => {
   state.selectedMonth = e.target.value;
@@ -1389,40 +1403,113 @@ window.viewFinalBills = function viewFinalBills(indentId) {
 };
 
 // ==================== SUPPLIER PORTAL ====================
-$$('.stab-btn').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    state.supplierTab = btn.dataset.stab;
-    $$('.stab-btn').forEach((b) => {
-      b.className = b === btn
-        ? 'stab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-100 text-amber-900'
-        : 'stab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700';
-    });
-    renderSupplierPortal();
+function setSupplierTab(tabName) {
+  state.supplierTab = tabName;
+  $$('.stab-btn').forEach((b) => {
+    b.className = b.dataset.stab === tabName
+      ? 'stab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-100 text-amber-900'
+      : 'stab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700';
   });
+  renderSupplierPortal();
+}
+
+$$('.stab-btn').forEach((btn) => {
+  btn.addEventListener('click', () => setSupplierTab(btn.dataset.stab));
 });
+
+window.setSupplierTab = setSupplierTab;
+
+window.toggleSupplierCard = function toggleSupplierCard(indentId) {
+  if (state.supplierExpanded.has(indentId)) state.supplierExpanded.delete(indentId);
+  else state.supplierExpanded.add(indentId);
+  renderSupplierPortal();
+};
+
+function supplierPatientTag(ind) {
+  if (ind.status === 'Pending') {
+    return ind.challan_no
+      ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">NEW ADD-ON</span>'
+      : '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500 text-white">NEW PATIENT</span>';
+  }
+  if (ind.status === 'Billed_Closed') {
+    return '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-700 text-white">CLOSED</span>';
+  }
+  return '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-900 border border-teal-300">ACTIVE PATIENT</span>';
+}
 
 function renderSupplierPortal() {
   const pending = state.indents.filter((i) => i.status === 'Pending');
+  const issued = state.indents.filter((i) => i.status === 'Issued');
   const retPend = state.indents.filter((i) => i.status === 'Return_Pending');
   const ready = state.indents.filter((i) => i.status === 'Ready_To_Bill');
+  const active = state.indents.filter((i) => ['Issued', 'Return_Pending', 'Ready_To_Bill'].includes(i.status));
   const closed = state.indents.filter((i) => i.status === 'Billed_Closed');
 
   $('#cnt-pending').textContent = pending.length;
+  const cntActive = $('#cnt-active');
+  if (cntActive) cntActive.textContent = active.length;
   $('#cnt-return').textContent = retPend.length;
   $('#cnt-ready').textContent = ready.length;
   const cntClosed = $('#cnt-closed');
   if (cntClosed) cntClosed.textContent = closed.length;
 
-  const list = state.supplierTab === 'Pending'
+  const kpiEl = $('#supplier-kpis');
+  if (kpiEl) {
+    const isPend = state.supplierTab === 'Pending';
+    const isAct = ['Active', 'Return_Pending', 'Ready_To_Bill'].includes(state.supplierTab);
+    const isClos = state.supplierTab === 'Billed_Closed';
+    kpiEl.innerHTML = `
+      <button type="button" onclick="setSupplierTab('Pending')" class="text-left rounded-xl border p-3 transition ${isPend ? 'bg-amber-50 border-amber-400 ring-2 ring-amber-200' : 'bg-white border-slate-200 hover:border-amber-300'}">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold text-amber-800 uppercase">New / To Issue</span>
+          <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500 text-white">NEW</span>
+        </div>
+        <div class="text-2xl font-bold text-slate-900 mt-1">${pending.length}</div>
+        <div class="text-[11px] text-slate-500">Awaiting Challan issue</div>
+      </button>
+      <button type="button" onclick="setSupplierTab('Active')" class="text-left rounded-xl border p-3 transition ${isAct ? 'bg-teal-50 border-teal-400 ring-2 ring-teal-200' : 'bg-white border-slate-200 hover:border-teal-300'}">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold text-teal-800 uppercase">Active Patients</span>
+          <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-teal-600 text-white">ACTIVE</span>
+        </div>
+        <div class="text-2xl font-bold text-slate-900 mt-1">${active.length}</div>
+        <div class="text-[11px] text-slate-500">Issued: ${issued.length} • Returns: ${retPend.length} • Net Ready: ${ready.length}</div>
+      </button>
+      <button type="button" onclick="setSupplierTab('Billed_Closed')" class="text-left rounded-xl border p-3 transition ${isClos ? 'bg-slate-100 border-slate-500 ring-2 ring-slate-200' : 'bg-white border-slate-200 hover:border-slate-400'}">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold text-slate-700 uppercase">Closed Patients</span>
+          <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-700 text-white">CLOSED</span>
+        </div>
+        <div class="text-2xl font-bold text-slate-900 mt-1">${closed.length}</div>
+        <div class="text-[11px] text-slate-500">Final 2 bills sent to Admin</div>
+      </button>
+    `;
+  }
+
+  let list = state.supplierTab === 'Pending'
     ? pending
-    : state.supplierTab === 'Return_Pending'
-      ? retPend
-      : state.supplierTab === 'Ready_To_Bill'
-        ? ready
-        : closed;
+    : state.supplierTab === 'Active'
+      ? active
+      : state.supplierTab === 'Return_Pending'
+        ? retPend
+        : state.supplierTab === 'Ready_To_Bill'
+          ? ready
+          : closed;
+
+  if (state.supplierSearch) {
+    const q = state.supplierSearch;
+    list = list.filter((i) =>
+      (i.patient_name || '').toLowerCase().includes(q) ||
+      (i.uhid || '').toLowerCase().includes(q) ||
+      (i.indent_code || '').toLowerCase().includes(q) ||
+      (i.challan_no || '').toLowerCase().includes(q) ||
+      (i.doctor_name || '').toLowerCase().includes(q)
+    );
+  }
+
   const container = $('#supplier-list');
   if (list.length === 0) {
-    container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-400 text-sm">No folders in this tab</div>`;
+    container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-400 text-sm">${state.supplierSearch ? 'No matching patients found' : 'No patient folders in this section'}</div>`;
     return;
   }
 
@@ -1430,22 +1517,30 @@ function renderSupplierPortal() {
     const hasReturns = Boolean(ind.return_challan_no) || (ind.line_items || []).some((li) => Number(li.qty_returned || 0) > 0);
     const { pmjayFreeItems, paidItems, paidTotal } = splitBillsForIndent(ind);
     const indJson = JSON.stringify(ind).replace(/'/g, '&#39;');
+    const isExpanded = ind.status === 'Pending' || state.supplierExpanded.has(ind.id);
+    const totalItems = (ind.line_items || []).length;
+
     return `
-    <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
-      <div class="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 pb-2.5">
+    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+      <div class="flex flex-wrap items-start justify-between gap-2 ${isExpanded ? 'border-b border-slate-100 pb-2.5' : ''}">
         <div class="space-y-1">
-          <div class="font-bold text-slate-900">${ind.patient_name} (${ind.uhid})</div>
-          <div class="text-xs text-slate-500">${ind.indent_code} • ${ind.ward_ot} • ${ind.patient_type === 'PMJAY' ? 'PM-JAY' : 'Non-PMJAY'} • <span class="font-semibold text-teal-800">Resident: ${ind.doctor_name || ''}</span></div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="font-bold text-slate-900">${ind.patient_name} (${ind.uhid})</span>
+            ${supplierPatientTag(ind)}
+            ${statusBadge(ind.status)}
+          </div>
+          <div class="text-xs text-slate-500">${ind.indent_code} • ${ind.ward_ot} • ${ind.patient_type === 'PMJAY' ? 'PM-JAY' : 'Non-PMJAY'} • <span class="font-semibold text-teal-800">Resident: ${ind.doctor_name || ''}</span> • ${totalItems} item(s)</div>
           ${renderTimestampsStrip(ind)}
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
-          ${statusBadge(ind.status)}
           <button onclick="viewPrescription(${ind.id})" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-semibold">View Rx</button>
           ${ind.challan_no ? `<button onclick="viewChallanAndReturns(${ind.id})" class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-900 text-xs font-semibold">View Challan</button>` : ''}
           ${hasReturns ? `<button onclick="viewReturnChallan(${ind.id})" class="px-2.5 py-1 rounded-lg bg-purple-100 text-purple-900 text-xs font-semibold">Return Challan</button>` : ''}
+          ${ind.status !== 'Pending' ? `<button type="button" onclick="toggleSupplierCard(${ind.id})" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold">${isExpanded ? 'Hide Items' : `Show Items (${totalItems})`}</button>` : ''}
         </div>
       </div>
 
+      ${isExpanded ? `
       <div class="space-y-2">
         ${ind.line_items.map((li) => `
           <div class="flex flex-col gap-2 border ${li.needs_supplier_naming ? 'border-amber-300 bg-amber-50/60' : 'border-slate-100 bg-slate-50/50'} rounded-xl p-2.5">
@@ -1475,6 +1570,7 @@ function renderSupplierPortal() {
           </div>
         `).join('')}
       </div>
+      ` : ''}
 
       ${ind.status === 'Pending' ? `
         <button onclick="supplierIssue(${ind.id})" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-sky-600 text-white text-sm font-bold">Issue &amp; Generate Delivery Challan</button>
@@ -1628,6 +1724,7 @@ function renderPmjayAdminPortal() {
             <button onclick="viewPrescription(${ind.id})" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-semibold">View Rx</button>
             ${ind.challan_no ? `<button onclick="viewChallanAndReturns(${ind.id})" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white text-xs font-semibold">Delivery Challan</button>` : ''}
             ${hasReturns ? `<button onclick="viewReturnChallan(${ind.id})" class="px-2.5 py-1 rounded-lg bg-purple-600 text-white text-xs font-semibold">Return Challan</button>` : ''}
+            ${ind.status === 'Billed_Closed' ? `<button onclick="viewFinalBills(${ind.id})" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-semibold">Final 2 Bills</button>` : ''}
           </div>
         </div>
 
@@ -1752,13 +1849,24 @@ function renderSignaturesGrid() {
 }
 
 $('#catalog-filter').addEventListener('input', renderCatalogTable);
+$('#catalog-category-filter').addEventListener('change', renderCatalogTable);
 function renderCatalogTable() {
+  const catSel = $('#catalog-category-filter');
+  if (catSel && catSel.options.length === 0 && state.items.length > 0) {
+    const cats = Array.from(new Set(state.items.map((i) => i.category).filter(Boolean)));
+    catSel.innerHTML = '<option value="">All Categories</option>' + cats.map((c) => `<option value="${c}">${c}</option>`).join('');
+  }
+  const catQ = catSel ? catSel.value : '';
   const q = ($('#catalog-filter').value || '').trim().toLowerCase();
-  const filtered = state.items.filter((it) => !q || it.item_name.toLowerCase().includes(q));
-  $('#catalog-count').textContent = state.items.length;
+  const filtered = state.items.filter((it) =>
+    (!catQ || it.category === catQ) &&
+    (!q || it.item_name.toLowerCase().includes(q) || (it.category || '').toLowerCase().includes(q))
+  );
+  $('#catalog-count').textContent = filtered.length;
   $('#catalog-table-body').innerHTML = filtered.map((it) => `
     <tr>
       <td class="px-3 py-1.5 font-medium">${it.item_name}</td>
+      <td class="px-3 py-1.5 text-[11px] text-slate-600">${it.category || '-'}</td>
       <td class="px-3 py-1.5 text-xs">${it.unit}</td>
       <td class="px-3 py-1.5 text-right text-xs">${it.approx_rate != null ? '₹' + Number(it.approx_rate).toFixed(2) : '-'}</td>
       <td class="px-3 py-1.5 text-center text-xs">${Number(it.is_mou_covered) === 1 ? '<span class="text-emerald-700 font-bold">MOU Free</span>' : '<span class="text-amber-700">Chargeable</span>'}</td>
