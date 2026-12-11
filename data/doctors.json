@@ -4,7 +4,7 @@
     "slug": "bhavesh",
     "name": "Dr. Bhavesh",
     "designation": "Resident Doctor",
-    "reg_no": "G-RES-001",
+    "reg_no": "A-24969",
     "default_pin": "1234",
     "signature_with_bg": "assets/signatures/with_bg/bhavesh.png",
     "signature_no_bg": "assets/signatures/no_bg/bhavesh.png"
@@ -44,7 +44,7 @@
     "slug": "ovesh_shekh",
     "name": "Dr. Ovesh Shekh",
     "designation": "Resident Doctor",
-    "reg_no": "G-RES-005",
+    "reg_no": "A-23961",
     "default_pin": "1234",
     "signature_with_bg": "assets/signatures/with_bg/ovesh_shekh.png",
     "signature_no_bg": "assets/signatures/no_bg/ovesh_shekh.png"
@@ -104,7 +104,7 @@
     "slug": "nagmani_kumar",
     "name": "Dr. Nagmani Kumar",
     "designation": "Resident Doctor",
-    "reg_no": "G-RES-011",
+    "reg_no": "A26480",
     "default_pin": "1234",
     "signature_with_bg": "assets/signatures/with_bg/nagmani_kumar.png",
     "signature_no_bg": "assets/signatures/no_bg/nagmani_kumar.png"
