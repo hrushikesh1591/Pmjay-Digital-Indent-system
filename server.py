@@ -24,21 +24,60 @@ from urllib.parse import parse_qs, urlparse
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
 PUBLIC_DIR = ROOT / "public"
+DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
+IS_POSTGRES = DATABASE_URL.startswith("postgres")
 DB_PATH = Path(os.environ.get("PMJAY_DB_PATH", str(DATA_DIR / "pmjay_indent.sqlite")))
-DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+if not IS_POSTGRES:
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 SUPPLIER_PIN = os.environ.get("PMJAY_SUPPLIER_PIN", "5678")
 ADMIN_PIN = os.environ.get("PMJAY_ADMIN_PIN", "9999")
 
 
-def get_db() -> sqlite3.Connection:
-    conn = sqlite3.connect(str(DB_PATH))
-    conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA foreign_keys = ON;")
-    return conn
+class DBConn:
+    """Unified thin wrapper over SQLite3 and PostgreSQL (psycopg)."""
+
+    def __init__(self):
+        if IS_POSTGRES:
+            import psycopg
+            from psycopg.rows import dict_row
+            self._conn = psycopg.connect(DATABASE_URL, row_factory=dict_row)
+        else:
+            self._conn = sqlite3.connect(str(DB_PATH))
+            self._conn.row_factory = sqlite3.Row
+            self._conn.execute("PRAGMA foreign_keys = ON;")
+
+    def _adapt(self, sql: str) -> str:
+        if not IS_POSTGRES:
+            return sql
+        sql = sql.replace("datetime('now', 'localtime')", "TO_CHAR(NOW() AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM-DD HH24:MI:SS')")
+        return sql.replace("?", "%s")
+
+    def execute(self, sql: str, params=()):
+        return self._conn.execute(self._adapt(sql), params)
+
+    def insert_id(self, sql: str, params=()) -> int:
+        if IS_POSTGRES:
+            cur = self._conn.execute(self._adapt(sql) + " RETURNING id", params)
+            row = cur.fetchone()
+            return int(row["id"])
+        cur = self._conn.execute(sql, params)
+        return int(cur.lastrowid)
+
+    def commit(self):
+        self._conn.commit()
+
+    def close(self):
+        self._conn.close()
 
 
-def ensure_column(conn: sqlite3.Connection, table: str, col: str, col_def: str):
+def get_db() -> DBConn:
+    return DBConn()
+
+
+def ensure_column(conn: DBConn, table: str, col: str, col_def: str):
+    if IS_POSTGRES:
+        return
     cols = [r["name"] for r in conn.execute(f"PRAGMA table_info({table})").fetchall()]
     if col not in cols:
         conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {col_def}")
@@ -46,8 +85,101 @@ def ensure_column(conn: sqlite3.Connection, table: str, col: str, col_def: str):
 
 def init_db():
     conn = get_db()
-    cur = conn.cursor()
-    cur.executescript(
+    if IS_POSTGRES:
+        stmts = [
+            """CREATE TABLE IF NOT EXISTS doctors (
+                id SERIAL PRIMARY KEY,
+                slug TEXT NOT NULL UNIQUE,
+                name TEXT NOT NULL,
+                designation TEXT NOT NULL DEFAULT 'Resident Doctor',
+                reg_no TEXT NOT NULL DEFAULT '',
+                pin TEXT NOT NULL DEFAULT '1234',
+                signature_with_bg TEXT NOT NULL,
+                signature_no_bg TEXT NOT NULL,
+                is_active INTEGER NOT NULL DEFAULT 1
+            )""",
+            """CREATE TABLE IF NOT EXISTS master_items (
+                id SERIAL PRIMARY KEY,
+                item_name TEXT NOT NULL,
+                category TEXT NOT NULL DEFAULT 'Surgical',
+                unit TEXT NOT NULL DEFAULT 'Pc',
+                mrp DOUBLE PRECISION NULL,
+                approx_rate DOUBLE PRECISION NULL,
+                is_returnable INTEGER NOT NULL DEFAULT 1,
+                is_mou_covered INTEGER NOT NULL DEFAULT 1,
+                source TEXT NULL,
+                is_active INTEGER NOT NULL DEFAULT 1
+            )""",
+            """CREATE TABLE IF NOT EXISTS surgery_kits (
+                id SERIAL PRIMARY KEY,
+                kit_name TEXT NOT NULL,
+                procedure_type TEXT NOT NULL DEFAULT 'General',
+                description TEXT NULL,
+                is_active INTEGER NOT NULL DEFAULT 1
+            )""",
+            """CREATE TABLE IF NOT EXISTS kit_items (
+                id SERIAL PRIMARY KEY,
+                kit_id INTEGER NOT NULL REFERENCES surgery_kits(id) ON DELETE CASCADE,
+                item_id INTEGER NOT NULL REFERENCES master_items(id) ON DELETE CASCADE,
+                default_qty INTEGER NOT NULL DEFAULT 1
+            )""",
+            """CREATE TABLE IF NOT EXISTS patient_indents (
+                id SERIAL PRIMARY KEY,
+                indent_code TEXT NOT NULL UNIQUE,
+                challan_no TEXT NULL,
+                uhid TEXT NOT NULL,
+                patient_type TEXT NOT NULL DEFAULT 'PMJAY',
+                pmjay_id TEXT NULL,
+                patient_name TEXT NOT NULL,
+                patient_age TEXT NULL,
+                patient_sex TEXT NULL,
+                allergies TEXT NULL,
+                ward_ot TEXT NOT NULL DEFAULT 'Ward',
+                procedure_name TEXT NULL,
+                indent_month TEXT NOT NULL DEFAULT '',
+                indent_date TEXT NOT NULL DEFAULT '',
+                status TEXT NOT NULL DEFAULT 'Pending',
+                supplier_note TEXT NULL,
+                created_by_doctor_id INTEGER NOT NULL REFERENCES doctors(id),
+                created_at TEXT NOT NULL DEFAULT TO_CHAR(NOW() AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM-DD HH24:MI:SS'),
+                issued_at TEXT NULL,
+                returned_at TEXT NULL,
+                closed_at TEXT NULL
+            )""",
+            """CREATE TABLE IF NOT EXISTS indent_line_items (
+                id SERIAL PRIMARY KEY,
+                indent_id INTEGER NOT NULL REFERENCES patient_indents(id) ON DELETE CASCADE,
+                item_id INTEGER NOT NULL REFERENCES master_items(id),
+                item_name_snapshot TEXT NOT NULL,
+                unit_snapshot TEXT NOT NULL,
+                rate_snapshot DOUBLE PRECISION NULL,
+                patient_charge_rate DOUBLE PRECISION NULL,
+                is_returnable INTEGER NOT NULL DEFAULT 1,
+                is_mou_covered INTEGER NOT NULL DEFAULT 1,
+                doctor_id INTEGER NOT NULL REFERENCES doctors(id),
+                qty_requested INTEGER NOT NULL DEFAULT 1,
+                qty_issued INTEGER NOT NULL DEFAULT 0,
+                qty_returned INTEGER NOT NULL DEFAULT 0,
+                net_used INTEGER NOT NULL DEFAULT 0,
+                is_addon INTEGER NOT NULL DEFAULT 0,
+                needs_supplier_naming INTEGER NOT NULL DEFAULT 0,
+                supplier_remark TEXT NULL,
+                created_at TEXT NOT NULL DEFAULT TO_CHAR(NOW() AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM-DD HH24:MI:SS')
+            )""",
+            """CREATE TABLE IF NOT EXISTS audit_logs (
+                id SERIAL PRIMARY KEY,
+                indent_id INTEGER NULL,
+                actor_role TEXT NOT NULL,
+                actor_name TEXT NOT NULL,
+                action TEXT NOT NULL,
+                details TEXT NULL,
+                created_at TEXT NOT NULL DEFAULT TO_CHAR(NOW() AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM-DD HH24:MI:SS')
+            )""",
+        ]
+        for s in stmts:
+            conn.execute(s)
+    else:
+        conn._conn.executescript(
         """
         CREATE TABLE IF NOT EXISTS doctors (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -167,37 +299,41 @@ def init_db():
     ensure_column(conn, "indent_line_items", "needs_supplier_naming", "INTEGER NOT NULL DEFAULT 0")
     ensure_column(conn, "indent_line_items", "supplier_remark", "TEXT NULL")
 
-    if cur.execute("SELECT COUNT(*) FROM doctors").fetchone()[0] == 0:
+    if conn.execute("SELECT COUNT(*) AS c FROM doctors").fetchone()["c"] == 0:
         doctors = json.loads((DATA_DIR / "doctors.json").read_text(encoding="utf-8"))
         for d in doctors:
-            cur.execute(
+            conn.execute(
                 "INSERT INTO doctors (id, slug, name, designation, reg_no, pin, signature_with_bg, signature_no_bg) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
                 (d["id"], d["slug"], d["name"], d["designation"], d["reg_no"], d.get("default_pin", "1234"), d["signature_with_bg"], d["signature_no_bg"]),
             )
 
-    if cur.execute("SELECT COUNT(*) FROM master_items").fetchone()[0] == 0:
+    if conn.execute("SELECT COUNT(*) AS c FROM master_items").fetchone()["c"] == 0:
         items = json.loads((DATA_DIR / "master_items.json").read_text(encoding="utf-8"))
         for it in items:
-            cur.execute(
+            conn.execute(
                 "INSERT INTO master_items (id, item_name, category, unit, mrp, approx_rate, is_returnable, is_mou_covered, source) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (it["id"], it["item_name"], it["category"], it["unit"], it["mrp"], it["approx_rate"], 1 if it["is_returnable"] else 0, 1 if it.get("is_mou_covered") else 0, it["source"]),
             )
 
-    if cur.execute("SELECT COUNT(*) FROM surgery_kits").fetchone()[0] == 0:
+    if conn.execute("SELECT COUNT(*) AS c FROM surgery_kits").fetchone()["c"] == 0:
         kits = json.loads((DATA_DIR / "surgery_kits.json").read_text(encoding="utf-8"))
-        item_map = {r["item_name"].lower(): r["id"] for r in cur.execute("SELECT id, item_name FROM master_items").fetchall()}
+        item_map = {r["item_name"].lower(): r["id"] for r in conn.execute("SELECT id, item_name FROM master_items").fetchall()}
         for k in kits:
-            cur.execute(
+            conn.execute(
                 "INSERT INTO surgery_kits (id, kit_name, procedure_type, description) VALUES (?, ?, ?, ?)",
                 (k["id"], k["kit_name"], k["procedure_type"], k["description"]),
             )
             for ki in k["items"]:
                 iid = item_map.get(ki["item_name"].lower())
                 if iid:
-                    cur.execute(
+                    conn.execute(
                         "INSERT INTO kit_items (kit_id, item_id, default_qty) VALUES (?, ?, ?)",
                         (k["id"], iid, ki["qty"]),
                     )
+
+    if IS_POSTGRES:
+        for tbl in ("doctors", "master_items", "surgery_kits", "kit_items", "patient_indents", "indent_line_items", "audit_logs"):
+            conn.execute(f"SELECT setval(pg_get_serial_sequence('{tbl}', 'id'), COALESCE((SELECT MAX(id) FROM {tbl}), 1))")
 
     conn.commit()
     conn.close()
@@ -420,12 +556,12 @@ class IndentHandler(BaseHTTPRequestHandler):
                 pending_sup = bool(data.get("pending_supplier_naming", False))
                 is_active = 0 if pending_sup else 1
                 source = "Resident Custom (Pending Supplier)" if pending_sup else "Added via Portal"
-                cur = conn.execute(
+                new_id = conn.insert_id(
                     "INSERT INTO master_items (item_name, category, unit, mrp, approx_rate, is_returnable, is_mou_covered, source, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     (name, str(data.get("category", "Surgical")).strip(), str(data.get("unit", "Pc")).strip(), mrp, rate, ret, mou, source, is_active),
                 )
                 conn.commit()
-                row = dict(conn.execute("SELECT id, item_name, category, unit, mrp, approx_rate, is_returnable, is_mou_covered, source, is_active FROM master_items WHERE id = ?", (cur.lastrowid,)).fetchone())
+                row = dict(conn.execute("SELECT id, item_name, category, unit, mrp, approx_rate, is_returnable, is_mou_covered, source, is_active FROM master_items WHERE id = ?", (new_id,)).fetchone())
                 return self._send_json({"item": row}, 201)
 
             if path == "/api/indents":
@@ -443,7 +579,7 @@ class IndentHandler(BaseHTTPRequestHandler):
                     return self._send_json({"error": "Doctor not found"}, 404)
                 now = datetime.now()
                 code = f"IND-{now.strftime('%Y%m%d')}-{secrets.token_hex(2).upper()}"
-                cur = conn.execute(
+                indent_id = conn.insert_id(
                     """INSERT INTO patient_indents
                        (indent_code, uhid, patient_type, pmjay_id, patient_name, patient_age, patient_sex, allergies, ward_ot, procedure_name, indent_month, indent_date, status, created_by_doctor_id)
                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending', ?)""",
@@ -463,7 +599,6 @@ class IndentHandler(BaseHTTPRequestHandler):
                         doc_id,
                     ),
                 )
-                indent_id = cur.lastrowid
                 for it in items:
                     m = conn.execute("SELECT id, item_name, unit, approx_rate, is_returnable, is_mou_covered, is_active FROM master_items WHERE id = ?", (int(it.get("item_id", 0)),)).fetchone()
                     if m:

@@ -1,1 +1,1 @@
-# Zero external packages required — server.py uses Python 3 standard library only
+psycopg[binary]>=3.1
