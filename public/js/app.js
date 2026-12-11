@@ -3,7 +3,7 @@
  */
 
 const state = {
-  role: 'gate', // 'gate' | 'resident' | 'supplier' | 'admin'
+  role: 'gate', // 'gate' | 'resident' | 'supplier' | 'pmjay-admin' | 'admin'
   isAdmin: false,
   doctors: [],
   items: [],
@@ -13,6 +13,7 @@ const state = {
   patientType: 'PMJAY', // 'PMJAY' | 'NON_PMJAY'
   draftItems: [], // { item_id, item_name, unit, approx_rate, is_mou_covered, qty }
   supplierTab: 'Pending',
+  pmjayAdminTab: 'Final_Bills',
   sigMode: 'with_bg',
   selectedMonth: '',
   folderView: 'calendar', // 'calendar' | 'list'
@@ -33,6 +34,43 @@ function capitalizeWords(str) {
   return String(str || '')
     .trim()
     .replace(/\b[a-z]/g, (ch) => ch.toUpperCase());
+}
+
+function formatDateTime(ts) {
+  if (!ts) return '';
+  const s = String(ts).trim().replace(' ', 'T');
+  const d = new Date(s);
+  if (Number.isNaN(d.getTime())) return String(ts);
+  return d.toLocaleString('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  });
+}
+
+function renderTimestampsStrip(ind) {
+  const parts = [];
+  if (ind.created_at) parts.push(`<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">Ordered: <strong>${formatDateTime(ind.created_at)}</strong></span>`);
+  if (ind.issued_at) parts.push(`<span class="px-1.5 py-0.5 rounded bg-sky-50 text-sky-800">Issued: <strong>${formatDateTime(ind.issued_at)}</strong></span>`);
+  if (ind.returned_at) parts.push(`<span class="px-1.5 py-0.5 rounded bg-purple-50 text-purple-800">Returned: <strong>${formatDateTime(ind.returned_at)}</strong></span>`);
+  if (ind.return_confirmed_at) parts.push(`<span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-800">Ret. Confirmed: <strong>${formatDateTime(ind.return_confirmed_at)}</strong></span>`);
+  if (ind.closed_at) parts.push(`<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800">Final Sent: <strong>${formatDateTime(ind.closed_at)}</strong></span>`);
+  return parts.length ? `<div class="flex flex-wrap gap-1 text-[10px] leading-tight">${parts.join('')}</div>` : '';
+}
+
+function splitBillsForIndent(ind) {
+  const isPmjay = ind.patient_type === 'PMJAY';
+  const netItems = (ind.line_items || []).filter((li) => Number(li.net_used || 0) > 0);
+  const pmjayFreeItems = netItems.filter((li) => isPmjay && Number(li.is_mou_covered) === 1);
+  const paidItems = netItems.filter((li) => !(isPmjay && Number(li.is_mou_covered) === 1));
+  const paidTotal = paidItems.reduce((acc, li) => {
+    const r = li.rate_snapshot != null ? Number(li.rate_snapshot) : 0;
+    return acc + Number(li.net_used || 0) * r;
+  }, 0);
+  return { pmjayFreeItems, paidItems, paidTotal };
 }
 
 function showToast(msg, isError = false) {
@@ -125,6 +163,45 @@ $('#gate-choose-supplier').addEventListener('click', () => {
   });
 });
 
+$('#gate-choose-pmjay-admin').addEventListener('click', () => {
+  if (state.isAdmin) {
+    state.role = 'pmjay-admin';
+    $('#header-role-label').textContent = 'PM-JAY Admin Portal';
+    $('#btn-switch-portal').classList.remove('hidden');
+    showTab('pmjay-admin');
+    renderPmjayAdminPortal();
+    return;
+  }
+  openModal('PM-JAY Admin Portal Access', `
+    <div class="space-y-3">
+      <p class="text-xs text-slate-500">Enter PM-JAY Admin PIN (default: 9999)</p>
+      <input id="pmjay-admin-pin-inp" type="password" inputmode="numeric" value="9999" autofocus class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
+      <button id="btn-verify-pmjay-admin-pin" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-sm">Open PM-JAY Admin Portal</button>
+    </div>
+  `);
+  $('#btn-verify-pmjay-admin-pin').addEventListener('click', async () => {
+    try {
+      await api('/api/auth/verify-role', {
+        method: 'POST',
+        body: JSON.stringify({ role: 'admin', pin: $('#pmjay-admin-pin-inp').value.trim() }),
+      });
+      closeModal();
+      state.isAdmin = true;
+      state.role = 'pmjay-admin';
+      $('#admin-nav-bar').classList.remove('hidden');
+      $('#signatures-admin-card').classList.remove('hidden');
+      $('#btn-admin-unlock').textContent = 'Admin Active';
+      $('#header-role-label').textContent = 'PM-JAY Admin Portal';
+      $('#btn-switch-portal').classList.remove('hidden');
+      showTab('pmjay-admin');
+      renderPmjayAdminPortal();
+      showToast('PM-JAY Admin Portal unlocked');
+    } catch (e) {
+      showToast(e.message, true);
+    }
+  });
+});
+
 $('#btn-switch-portal').addEventListener('click', () => {
   state.role = 'gate';
   $('#header-role-label').textContent = 'Select Portal to Begin';
@@ -184,6 +261,10 @@ $('#bnav-1').addEventListener('click', () => {
     state.supplierTab = 'Pending';
     renderSupplierPortal();
     showTab('supplier');
+  } else if (state.role === 'pmjay-admin') {
+    state.pmjayAdminTab = 'Final_Bills';
+    renderPmjayAdminPortal();
+    showTab('pmjay-admin');
   } else {
     showTab('doctor');
     $('#doc-panel-new').classList.remove('hidden');
@@ -197,6 +278,10 @@ $('#bnav-2').addEventListener('click', () => {
     state.supplierTab = 'Return_Pending';
     renderSupplierPortal();
     showTab('supplier');
+  } else if (state.role === 'pmjay-admin') {
+    state.pmjayAdminTab = 'Sent_Rx';
+    renderPmjayAdminPortal();
+    showTab('pmjay-admin');
   } else {
     showTab('doctor');
     $('#doc-panel-new').classList.add('hidden');
@@ -210,6 +295,10 @@ $('#bnav-3').addEventListener('click', () => {
     state.supplierTab = 'Ready_To_Bill';
     renderSupplierPortal();
     showTab('supplier');
+  } else if (state.role === 'pmjay-admin') {
+    state.pmjayAdminTab = 'Return_Challans';
+    renderPmjayAdminPortal();
+    showTab('pmjay-admin');
   } else {
     showTab('assets');
   }
@@ -220,6 +309,10 @@ function syncBottomNavLabels() {
     $('#bnav-1-lbl').textContent = 'To Issue';
     $('#bnav-2-lbl').textContent = 'Returns';
     $('#bnav-3-lbl').textContent = 'Net Summary';
+  } else if (state.role === 'pmjay-admin') {
+    $('#bnav-1-lbl').textContent = 'Final Bills';
+    $('#bnav-2-lbl').textContent = 'Sent Rx';
+    $('#bnav-3-lbl').textContent = 'Ret. Challans';
   } else {
     $('#bnav-1-lbl').textContent = 'New Rx';
     $('#bnav-2-lbl').innerHTML = `Folders (<span id="mob-folder-cnt">${state.indents.length}</span>)`;
@@ -261,6 +354,7 @@ async function loadIndents() {
   renderMonthFilters();
   renderDoctorFolders();
   renderSupplierPortal();
+  renderPmjayAdminPortal();
   renderAccountsPortal();
 }
 
@@ -271,6 +365,8 @@ function renderMonthFilters() {
   const options = `<option value="">All Months</option>` + months.map((m) => `<option value="${m}" ${state.selectedMonth === m ? 'selected' : ''}>${m}</option>`).join('');
   $('#doc-month-filter').innerHTML = options;
   $('#audit-month-filter').innerHTML = options;
+  const paFilter = $('#pmjay-admin-month-filter');
+  if (paFilter) paFilter.innerHTML = options;
   $('#btn-export-csv').href = state.selectedMonth ? `/api/export/csv?month=${encodeURIComponent(state.selectedMonth)}` : '/api/export/csv';
 }
 
@@ -282,6 +378,11 @@ $('#audit-month-filter').addEventListener('change', (e) => {
   state.selectedMonth = e.target.value;
   loadIndents();
 });
+$('#pmjay-admin-month-filter').addEventListener('change', (e) => {
+  state.selectedMonth = e.target.value;
+  loadIndents();
+});
+$('#btn-refresh-pmjay-admin').addEventListener('click', loadIndents);
 
 // ==================== DOCTOR PORTAL ====================
 function renderDoctorSelect() {
@@ -722,27 +823,30 @@ function renderDoctorFolders() {
     const typePill = isPmjay
       ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">PM-JAY</span>'
       : '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">Non-PMJAY</span>';
-    const indJson = JSON.stringify(ind).replace(/'/g, '&#39;');
+    const hasIssued = (ind.line_items || []).some((li) => Number(li.qty_issued || 0) > 0);
+    const hasReturns = Boolean(ind.return_challan_no) || (ind.line_items || []).some((li) => Number(li.qty_returned || 0) > 0);
     return `
       <div class="border border-slate-200 rounded-xl p-3 space-y-2">
         <div class="flex items-start justify-between gap-2">
-          <div>
+          <div class="space-y-0.5">
             <div class="font-bold text-sm text-slate-900">${ind.patient_name} ${typePill}</div>
-            <div class="text-[11px] text-slate-500">UHID: ${ind.uhid} • ${ind.ward_ot} • ${ind.indent_date}</div>
-            ${ind.challan_no ? `<div class="text-[11px] font-semibold text-sky-700">Challan: ${ind.challan_no}</div>` : ''}
+            <div class="text-[11px] text-slate-500">UHID: ${ind.uhid} • ${ind.ward_ot} • <span class="font-semibold text-teal-800">${ind.doctor_name || ''}</span></div>
+            ${ind.challan_no ? `<div class="text-[11px] font-semibold text-sky-700">Challan: ${ind.challan_no}${ind.return_challan_no ? ` • Ret: ${ind.return_challan_no}` : ''}</div>` : ''}
           </div>
           ${statusBadge(ind.status)}
         </div>
+        ${renderTimestampsStrip(ind)}
         ${renderTimeline(ind.status)}
         <div class="flex flex-wrap gap-1.5 pt-1">
           <button onclick="viewPrescription(${ind.id})" class="px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold">View Rx</button>
           ${ind.challan_no ? `<button onclick="viewChallanAndReturns(${ind.id})" class="px-2.5 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-semibold">View Challan</button>` : ''}
           ${ind.status !== 'Billed_Closed' ? `<button onclick="openAddonModal(${ind.id})" class="px-2.5 py-1.5 rounded-lg bg-teal-50 border border-teal-200 text-teal-800 text-xs font-semibold">+ Add-on</button>` : ''}
-          ${ind.status === 'Issued' ? `
+          ${ind.status !== 'Billed_Closed' && hasIssued ? `
             <button onclick="quickAllUsed(${ind.id})" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">All Used (0 Ret)</button>
             <button onclick="openReturnModal(${ind.id})" class="px-2.5 py-1.5 rounded-lg bg-purple-600 text-white text-xs font-semibold">Log Returns</button>
           ` : ''}
-          ${['Return_Pending', 'Ready_To_Bill', 'Billed_Closed'].includes(ind.status) ? `<button onclick="viewChallanAndReturns(${ind.id})" class="px-2.5 py-1.5 rounded-lg bg-purple-50 border border-purple-200 text-purple-800 text-xs font-semibold">Return Summary</button>` : ''}
+          ${hasReturns ? `<button onclick="viewReturnChallan(${ind.id})" class="px-2.5 py-1.5 rounded-lg bg-purple-50 border border-purple-200 text-purple-800 text-xs font-semibold">Return Challan</button>` : ''}
+          ${ind.status === 'Billed_Closed' ? `<button onclick="viewFinalBills(${ind.id})" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold">Final 2 Bills</button>` : ''}
         </div>
       </div>
     `;
@@ -761,14 +865,30 @@ window.quickAllUsed = async function quickAllUsed(indentId) {
   showToast('Marked all issued items as consumed (0 returns)');
 };
 
-// ==================== MODALS ====================
+// ==================== MODALS (Native <dialog>) ====================
+const appModal = $('#app-modal');
+if (appModal) {
+  appModal.addEventListener('close', () => {
+    appModal.returnValue = '';
+  });
+  if (!('closedBy' in HTMLDialogElement.prototype)) {
+    const outside = (e) => {
+      const r = appModal.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    let pressedOutside = false;
+    appModal.addEventListener('pointerdown', (e) => { pressedOutside = outside(e); });
+    appModal.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e)) appModal.close(); });
+  }
+}
+
 function openModal(title, html) {
   $('#modal-title').textContent = title;
   $('#modal-body').innerHTML = html;
-  $('#modal-backdrop').classList.remove('hidden');
+  if (appModal && !appModal.open) appModal.showModal();
 }
 function closeModal() {
-  $('#modal-backdrop').classList.add('hidden');
+  if (appModal && appModal.open) appModal.close();
 }
 $('#modal-close').addEventListener('click', closeModal);
 
@@ -833,30 +953,178 @@ $('#btn-open-quick-item').addEventListener('click', () => {
 window.openAddonModal = function openAddonModal(indentId) {
   const ind = state.indents.find((i) => i.id === indentId);
   if (!ind) return;
-  openModal(`Add-on for ${ind.patient_name}`, `
+  const addonDraft = [];
+  const isPmjay = ind.patient_type === 'PMJAY';
+
+  openModal(`Add-on Items — ${ind.patient_name}`, `
     <div class="space-y-3">
-      <div class="flex gap-2">
-        <input id="addon-item-search" list="master-items-datalist" placeholder="Search item..." class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-        <input id="addon-item-qty" type="number" min="1" value="1" class="w-16 rounded-xl border border-slate-300 px-2 py-2 text-sm text-center" />
+      <div class="text-xs text-slate-500">UHID: ${ind.uhid} • ${ind.ward_ot} • Concerned Resident: <strong>${ind.doctor_name || ''}</strong></div>
+      <div>
+        <div class="text-[11px] font-semibold text-slate-500 uppercase mb-1">Quick Kits</div>
+        <div class="flex flex-wrap gap-1.5">
+          ${state.kits.map((k) => `<button type="button" data-kit-id="${k.id}" class="addon-kit-btn px-2 py-1 rounded-lg border border-teal-200 bg-teal-50 hover:bg-teal-100 text-teal-900 text-[11px] font-semibold">+ ${k.kit_name}</button>`).join('')}
+        </div>
       </div>
-      <button id="btn-save-addon" class="w-full py-2.5 rounded-xl bg-teal-600 text-white font-bold text-sm">Add to Folder</button>
+      <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200 space-y-2">
+        <div class="flex gap-2">
+          <input id="addon-item-search" type="text" autocomplete="off" autofocus placeholder="Search item (2+ letters)..." class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white" />
+          <input id="addon-item-qty" type="number" min="1" value="1" class="w-16 rounded-xl border border-slate-300 px-2 py-2 text-sm text-center bg-white" />
+        </div>
+        <div id="addon-search-results" class="hidden max-h-44 overflow-y-auto divide-y divide-slate-100 bg-white border border-slate-200 rounded-xl shadow-sm"></div>
+      </div>
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-600 uppercase">Items to Add (<span id="addon-draft-cnt">0</span>)</span>
+          <button type="button" id="btn-clear-addon-draft" class="text-xs text-rose-600 font-semibold">Clear</button>
+        </div>
+        <div id="addon-draft-list" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+      </div>
+      <button id="btn-save-addon" type="button" disabled class="w-full py-2.5 rounded-xl bg-teal-600 disabled:bg-slate-300 text-white font-bold text-sm">Submit All Add-ons (0)</button>
     </div>
   `);
+
+  function addToAddonDraft(item, qty) {
+    const existing = addonDraft.find((d) => d.item_id === item.id);
+    if (existing) existing.qty += qty;
+    else {
+      addonDraft.push({
+        item_id: item.id,
+        item_name: item.item_name,
+        unit: item.unit,
+        approx_rate: item.approx_rate,
+        is_mou_covered: Number(item.is_mou_covered ?? 1),
+        qty,
+      });
+    }
+    renderAddonDraft();
+  }
+
+  function renderAddonDraft() {
+    $('#addon-draft-cnt').textContent = addonDraft.length;
+    const btn = $('#btn-save-addon');
+    btn.disabled = addonDraft.length === 0;
+    btn.textContent = `Submit All Add-ons (${addonDraft.length})`;
+    const listEl = $('#addon-draft-list');
+    if (addonDraft.length === 0) {
+      listEl.innerHTML = '<div class="text-center py-3 text-slate-400 text-xs border border-dashed border-slate-200 rounded-xl">Search or tap a kit above to build your add-on list</div>';
+      return;
+    }
+    listEl.innerHTML = addonDraft.map((d, idx) => {
+      const isFree = isPmjay && d.is_mou_covered === 1;
+      const badge = isFree
+        ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">MOU Free</span>'
+        : `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">${d.approx_rate != null ? '₹' + Number(d.approx_rate).toFixed(2) : 'Chargeable'}</span>`;
+      return `
+        <div class="border border-slate-200 rounded-xl p-2 flex items-center justify-between gap-2 bg-white">
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-semibold text-slate-900 truncate">${d.item_name}</div>
+            <div class="text-[10px] text-slate-500">${d.unit} • ${badge}</div>
+          </div>
+          <div class="flex items-center gap-1">
+            <button type="button" data-idx="${idx}" data-delta="-1" class="addon-step w-6 h-6 rounded bg-slate-100 font-bold text-xs">-</button>
+            <span class="w-6 text-center text-xs font-bold">${d.qty}</span>
+            <button type="button" data-idx="${idx}" data-delta="1" class="addon-step w-6 h-6 rounded bg-slate-100 font-bold text-xs">+</button>
+            <button type="button" data-idx="${idx}" class="addon-rm ml-1 text-rose-500 font-bold px-1">&times;</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+    $$('.addon-step').forEach((b) => {
+      b.addEventListener('click', () => {
+        const it = addonDraft[Number(b.dataset.idx)];
+        if (it) {
+          it.qty = Math.max(1, it.qty + Number(b.dataset.delta));
+          renderAddonDraft();
+        }
+      });
+    });
+    $$('.addon-rm').forEach((b) => {
+      b.addEventListener('click', () => {
+        addonDraft.splice(Number(b.dataset.idx), 1);
+        renderAddonDraft();
+      });
+    });
+  }
+
+  function renderAddonSearch() {
+    const q = ($('#addon-item-search').value || '').trim().toLowerCase();
+    const box = $('#addon-search-results');
+    if (q.length < 2) {
+      box.classList.add('hidden');
+      box.innerHTML = '';
+      return;
+    }
+    const matches = state.items.filter((i) => i.item_name.toLowerCase().includes(q)).slice(0, 10);
+    if (matches.length === 0) {
+      box.innerHTML = '<div class="p-2.5 text-xs text-slate-400">No matching items</div>';
+      box.classList.remove('hidden');
+      return;
+    }
+    box.innerHTML = matches.map((it) => {
+      const isFree = isPmjay && Number(it.is_mou_covered) === 1;
+      const badge = isFree
+        ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">MOU Free</span>'
+        : `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">${it.approx_rate != null ? '₹' + Number(it.approx_rate).toFixed(2) : 'Chargeable'}</span>`;
+      return `
+        <button type="button" data-item-id="${it.id}" class="addon-tap-item w-full text-left px-3 py-2 hover:bg-teal-50 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-xs font-semibold text-slate-900 truncate">${it.item_name}</div>
+            <div class="text-[10px] text-slate-500">${it.unit} • ${badge}</div>
+          </div>
+          <span class="px-2 py-0.5 rounded bg-teal-600 text-white text-[11px] font-bold shrink-0">+ Add</span>
+        </button>
+      `;
+    }).join('');
+    box.classList.remove('hidden');
+    $$('.addon-tap-item').forEach((b) => {
+      b.addEventListener('click', () => {
+        const item = state.items.find((i) => i.id === Number(b.dataset.itemId));
+        const qty = Math.max(1, Number($('#addon-item-qty').value) || 1);
+        if (item) addToAddonDraft(item, qty);
+        $('#addon-item-search').value = '';
+        $('#addon-item-qty').value = 1;
+        box.classList.add('hidden');
+        $('#addon-item-search').focus();
+      });
+    });
+  }
+
+  $$('.addon-kit-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      const kit = state.kits.find((k) => k.id === Number(b.dataset.kitId));
+      if (!kit) return;
+      kit.items.forEach((ki) => addToAddonDraft({
+        id: ki.item_id,
+        item_name: ki.item_name,
+        unit: ki.unit,
+        approx_rate: ki.approx_rate,
+        is_mou_covered: ki.is_mou_covered,
+      }, ki.default_qty));
+      showToast(`Added ${kit.kit_name} to list`);
+    });
+  });
+
+  $('#addon-item-search').addEventListener('input', renderAddonSearch);
+  $('#btn-clear-addon-draft').addEventListener('click', () => {
+    addonDraft.length = 0;
+    renderAddonDraft();
+  });
+
   $('#btn-save-addon').addEventListener('click', async () => {
-    const q = $('#addon-item-search').value.trim().toLowerCase();
-    const found = state.items.find((i) => i.item_name.toLowerCase() === q) || state.items.find((i) => i.item_name.toLowerCase().includes(q));
-    if (!found) return showToast('Select a valid item', true);
+    if (addonDraft.length === 0) return showToast('Add at least one item to the list', true);
     await api(`/api/indents/${indentId}/addon`, {
       method: 'POST',
       body: JSON.stringify({
         doctor_id: state.activeDoctor ? state.activeDoctor.id : ind.created_by_doctor_id,
-        items: [{ item_id: found.id, qty: Math.max(1, Number($('#addon-item-qty').value) || 1) }],
+        items: addonDraft.map((d) => ({ item_id: d.item_id, qty: d.qty })),
       }),
     });
     closeModal();
     await loadIndents();
-    showToast(`Added ${found.item_name}`);
+    showToast(`Submitted ${addonDraft.length} add-on item(s)`);
   });
+
+  renderAddonDraft();
 };
 
 window.openReturnModal = function openReturnModal(indentId) {
@@ -994,10 +1262,11 @@ window.viewChallanAndReturns = function viewChallanAndReturns(indentId) {
       <div class="flex items-center justify-between border-b border-slate-200 pb-2">
         <div>
           <div class="font-bold text-sm text-slate-900">Challan: ${ind.challan_no || 'Pending'}</div>
-          <div class="text-xs text-slate-500">${ind.patient_name} (${ind.uhid}) • ${ind.ward_ot}</div>
+          <div class="text-xs text-slate-500">${ind.patient_name} (${ind.uhid}) • ${ind.ward_ot} • ${ind.doctor_name || ''}</div>
         </div>
         ${statusBadge(ind.status)}
       </div>
+      ${renderTimestampsStrip(ind)}
       <div class="overflow-x-auto">
         <table class="w-full text-xs border border-slate-200">
           <thead class="bg-slate-100 border-b border-slate-200">
@@ -1010,6 +1279,111 @@ window.viewChallanAndReturns = function viewChallanAndReturns(indentId) {
     <div class="grid grid-cols-2 gap-2">
       <button onclick='window.generateChallanPDF(${indJson})' class="py-2 rounded-xl bg-sky-600 text-white text-xs font-bold">Download Challan PDF</button>
       <button onclick='window.generateChallanPDF(${indJson}, {share:true})' class="py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Share Challan PDF</button>
+    </div>
+  `);
+};
+
+window.viewReturnChallan = function viewReturnChallan(indentId) {
+  const ind = state.indents.find((i) => i.id === indentId);
+  if (!ind) return;
+  const retItems = (ind.line_items || []).filter((li) => Number(li.qty_returned || 0) > 0);
+  const displayItems = retItems.length > 0 ? retItems : (ind.line_items || []);
+  const rowsHtml = displayItems.map((li, idx) => `
+    <tr class="border-b border-slate-200">
+      <td class="py-1.5 px-2 text-center">${idx + 1}</td>
+      <td class="py-1.5 px-2 font-medium">${li.item_name_snapshot}${li.is_addon ? ' (Add-on)' : ''}</td>
+      <td class="py-1.5 px-2 text-center">${li.qty_issued}</td>
+      <td class="py-1.5 px-2 text-center font-bold text-purple-700">${li.qty_returned}</td>
+      <td class="py-1.5 px-2 text-center font-semibold">${li.net_used}</td>
+    </tr>
+  `).join('');
+
+  const indJson = JSON.stringify(ind).replace(/'/g, '&#39;');
+  openModal('Return Challan', `
+    <div class="border border-purple-200 rounded-xl p-4 bg-white space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+        <div>
+          <div class="font-bold text-sm text-purple-950">Return Challan: ${ind.return_challan_no || ('RET-' + (ind.challan_no || ind.indent_code))}</div>
+          <div class="text-xs text-slate-500">${ind.patient_name} (${ind.uhid}) • ${ind.ward_ot} • ${ind.doctor_name || ''}</div>
+          <div class="text-[11px] text-slate-500">Delivery Challan: ${ind.challan_no || '-'}</div>
+        </div>
+        ${statusBadge(ind.status)}
+      </div>
+      ${renderTimestampsStrip(ind)}
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs border border-slate-200">
+          <thead class="bg-purple-50 border-b border-slate-200">
+            <tr><th class="py-1 px-2">#</th><th class="text-left py-1 px-2">Item</th><th class="py-1 px-2">Issued</th><th class="py-1 px-2">Returned</th><th class="py-1 px-2">Net Used</th></tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 gap-2">
+      <button onclick='window.generateReturnChallanPDF(${indJson})' class="py-2 rounded-xl bg-purple-600 text-white text-xs font-bold">Download Return Challan PDF</button>
+      <button onclick='window.generateReturnChallanPDF(${indJson}, {share:true})' class="py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Share Return Challan</button>
+    </div>
+  `);
+};
+
+window.viewFinalBills = function viewFinalBills(indentId) {
+  const ind = state.indents.find((i) => i.id === indentId);
+  if (!ind) return;
+  const { pmjayFreeItems, paidItems, paidTotal } = splitBillsForIndent(ind);
+  const indJson = JSON.stringify(ind).replace(/'/g, '&#39;');
+
+  const freeRows = pmjayFreeItems.map((li, idx) => `
+    <tr class="border-b border-emerald-100">
+      <td class="py-1 px-2 text-center">${idx + 1}</td>
+      <td class="py-1 px-2">${li.item_name_snapshot}</td>
+      <td class="py-1 px-2 text-center font-bold">${li.net_used}</td>
+      <td class="py-1 px-2 text-right">₹0.00</td>
+    </tr>
+  `).join('') || '<tr><td colspan="4" class="py-2 text-center text-slate-400">No PM-JAY MOU Free items</td></tr>';
+
+  const paidRows = paidItems.map((li, idx) => {
+    const r = li.rate_snapshot != null ? Number(li.rate_snapshot) : 0;
+    const amt = Number(li.net_used || 0) * r;
+    return `
+      <tr class="border-b border-amber-100">
+        <td class="py-1 px-2 text-center">${idx + 1}</td>
+        <td class="py-1 px-2">${li.item_name_snapshot}</td>
+        <td class="py-1 px-2 text-center font-bold">${li.net_used}</td>
+        <td class="py-1 px-2 text-right">${li.rate_snapshot != null ? '₹' + r.toFixed(2) : '-'}</td>
+        <td class="py-1 px-2 text-right font-bold">₹${amt.toFixed(2)}</td>
+      </tr>
+    `;
+  }).join('') || '<tr><td colspan="5" class="py-2 text-center text-slate-400">No Paid / Non-PMJAY items</td></tr>';
+
+  openModal('Final Net Summary — 2 Split Bills', `
+    <div class="space-y-3">
+      <div class="text-xs text-slate-600">
+        <strong>${ind.patient_name}</strong> (${ind.uhid}) • ${ind.patient_type === 'PMJAY' ? 'PM-JAY' : 'Non-PMJAY'} • Resident: <strong>${ind.doctor_name || ''}</strong>
+      </div>
+      ${renderTimestampsStrip(ind)}
+      <div class="border border-emerald-200 rounded-xl p-3 bg-emerald-50/40 space-y-2">
+        <div class="flex items-center justify-between">
+          <div class="text-xs font-bold text-emerald-900">Bill 1: PM-JAY Free Items (MOU Covered)</div>
+          <span class="text-xs font-bold text-emerald-800">₹0.00</span>
+        </div>
+        <table class="w-full text-xs bg-white rounded border border-emerald-200">
+          <thead class="bg-emerald-100/70"><tr><th class="py-1 px-2">#</th><th class="text-left py-1 px-2">Item</th><th class="py-1 px-2">Net</th><th class="text-right py-1 px-2">Amt</th></tr></thead>
+          <tbody>${freeRows}</tbody>
+        </table>
+        <button onclick='window.generateSplitBillPDF(${indJson}, "PMJAY_FREE")' class="w-full py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">Download Bill 1 (PM-JAY Free PDF)</button>
+      </div>
+      <div class="border border-amber-200 rounded-xl p-3 bg-amber-50/40 space-y-2">
+        <div class="flex items-center justify-between">
+          <div class="text-xs font-bold text-amber-900">Bill 2: Paid / Non-PMJAY Items</div>
+          <span class="text-xs font-bold text-amber-900">₹${paidTotal.toFixed(2)}</span>
+        </div>
+        <table class="w-full text-xs bg-white rounded border border-amber-200">
+          <thead class="bg-amber-100/70"><tr><th class="py-1 px-2">#</th><th class="text-left py-1 px-2">Item</th><th class="py-1 px-2">Net</th><th class="text-right py-1 px-2">Rate</th><th class="text-right py-1 px-2">Amt</th></tr></thead>
+          <tbody>${paidRows}</tbody>
+        </table>
+        <button onclick='window.generateSplitBillPDF(${indJson}, "PAID")' class="w-full py-1.5 rounded-lg bg-amber-600 text-white text-xs font-bold">Download Bill 2 (Paid Items PDF)</button>
+      </div>
+      <button onclick='window.generateSplitBillPDF(${indJson}, "BOTH")' class="w-full py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Download Combined 2-Bill Final PDF</button>
     </div>
   `);
 };
@@ -1031,29 +1405,44 @@ function renderSupplierPortal() {
   const pending = state.indents.filter((i) => i.status === 'Pending');
   const retPend = state.indents.filter((i) => i.status === 'Return_Pending');
   const ready = state.indents.filter((i) => i.status === 'Ready_To_Bill');
+  const closed = state.indents.filter((i) => i.status === 'Billed_Closed');
 
   $('#cnt-pending').textContent = pending.length;
   $('#cnt-return').textContent = retPend.length;
   $('#cnt-ready').textContent = ready.length;
+  const cntClosed = $('#cnt-closed');
+  if (cntClosed) cntClosed.textContent = closed.length;
 
-  const list = state.supplierTab === 'Pending' ? pending : state.supplierTab === 'Return_Pending' ? retPend : ready;
+  const list = state.supplierTab === 'Pending'
+    ? pending
+    : state.supplierTab === 'Return_Pending'
+      ? retPend
+      : state.supplierTab === 'Ready_To_Bill'
+        ? ready
+        : closed;
   const container = $('#supplier-list');
   if (list.length === 0) {
     container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-400 text-sm">No folders in this tab</div>`;
     return;
   }
 
-  container.innerHTML = list.map((ind) => `
+  container.innerHTML = list.map((ind) => {
+    const hasReturns = Boolean(ind.return_challan_no) || (ind.line_items || []).some((li) => Number(li.qty_returned || 0) > 0);
+    const { pmjayFreeItems, paidItems, paidTotal } = splitBillsForIndent(ind);
+    const indJson = JSON.stringify(ind).replace(/'/g, '&#39;');
+    return `
     <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
-        <div>
+      <div class="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 pb-2.5">
+        <div class="space-y-1">
           <div class="font-bold text-slate-900">${ind.patient_name} (${ind.uhid})</div>
-          <div class="text-xs text-slate-500">${ind.indent_code} • ${ind.ward_ot} • ${ind.patient_type === 'PMJAY' ? 'PM-JAY' : 'Non-PMJAY'}</div>
+          <div class="text-xs text-slate-500">${ind.indent_code} • ${ind.ward_ot} • ${ind.patient_type === 'PMJAY' ? 'PM-JAY' : 'Non-PMJAY'} • <span class="font-semibold text-teal-800">Resident: ${ind.doctor_name || ''}</span></div>
+          ${renderTimestampsStrip(ind)}
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-1.5">
           ${statusBadge(ind.status)}
           <button onclick="viewPrescription(${ind.id})" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-semibold">View Rx</button>
           ${ind.challan_no ? `<button onclick="viewChallanAndReturns(${ind.id})" class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-900 text-xs font-semibold">View Challan</button>` : ''}
+          ${hasReturns ? `<button onclick="viewReturnChallan(${ind.id})" class="px-2.5 py-1 rounded-lg bg-purple-100 text-purple-900 text-xs font-semibold">Return Challan</button>` : ''}
         </div>
       </div>
 
@@ -1064,9 +1453,10 @@ function renderSupplierPortal() {
               <div class="min-w-[180px] flex-1">
                 <div class="text-sm font-semibold text-slate-900">
                   ${li.item_name_snapshot} <span class="text-xs font-normal text-slate-400">(${li.unit_snapshot})</span>
+                  ${li.is_addon ? '<span class="ml-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-teal-100 text-teal-800">Add-on</span>' : ''}
                   ${li.needs_supplier_naming ? '<span class="ml-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-200 text-amber-950">New Item — Set Trade Name</span>' : ''}
                 </div>
-                <div class="text-xs text-slate-500">Req: <strong>${li.qty_requested}</strong> • Issued: <strong>${li.qty_issued}</strong> • Ret: <strong>${li.qty_returned}</strong> • Net: <strong>${li.net_used}</strong></div>
+                <div class="text-xs text-slate-500">Req: <strong>${li.qty_requested}</strong> • Issued: <strong>${li.qty_issued}</strong> • Ret: <strong>${li.qty_returned}</strong> • Net: <strong>${li.net_used}</strong>${li.created_at ? ` • <span class="text-[10px] text-slate-400">${formatDateTime(li.created_at)}</span>` : ''}</div>
               </div>
               ${ind.status === 'Pending' ? `
                 <div class="flex flex-wrap items-center gap-2">
@@ -1095,16 +1485,29 @@ function renderSupplierPortal() {
       ` : ''}
 
       ${ind.status === 'Ready_To_Bill' ? `
-        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
-          <div class="text-xs text-emerald-900">Net Consumed list is locked. Print Challan for your GST billing software, then close folder.</div>
-          <div class="flex gap-2">
-            <button onclick='window.generateChallanPDF(${JSON.stringify(ind).replace(/'/g, "&#39;")})' class="px-3 py-2 rounded-xl bg-white border border-emerald-300 text-emerald-900 text-xs font-bold">Print Net Challan</button>
-            <button onclick="supplierCloseFolder(${ind.id})" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Handed to Billing &amp; Close</button>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs text-emerald-900">
+              <strong>Net Summary Ready:</strong> Bill 1 (PM-JAY Free): <strong>${pmjayFreeItems.length} items (₹0.00)</strong> • Bill 2 (Paid): <strong>${paidItems.length} items (₹${paidTotal.toFixed(2)})</strong>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="viewFinalBills(${ind.id})" class="px-3 py-2 rounded-xl bg-white border border-emerald-300 text-emerald-900 text-xs font-bold">Preview 2 Bills</button>
+              <button onclick='window.generateChallanPDF(${indJson})' class="px-3 py-2 rounded-xl bg-white border border-emerald-300 text-emerald-900 text-xs font-bold">Print Net Challan</button>
+              <button onclick="supplierCloseFolder(${ind.id})" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Confirm Final Bill &amp; Send to Admin</button>
+            </div>
           </div>
         </div>
       ` : ''}
+
+      ${ind.status === 'Billed_Closed' ? `
+        <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs text-indigo-950">Final 2 Bills sent to PM-JAY Admin • Bill 1 Free (${pmjayFreeItems.length} items) • Bill 2 Paid (${paidItems.length} items, ₹${paidTotal.toFixed(2)})</div>
+          <button onclick="viewFinalBills(${ind.id})" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">View / Print 2 Bills</button>
+        </div>
+      ` : ''}
     </div>
-  `).join('');
+  `;
+  }).join('');
 }
 
 window.supplierIssue = async function supplierIssue(indentId) {
@@ -1144,6 +1547,130 @@ window.supplierCloseFolder = async function supplierCloseFolder(indentId) {
   showToast('Folder closed');
 };
 
+// ==================== PM-JAY ADMIN PORTAL ====================
+$$('.patab-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    state.pmjayAdminTab = btn.dataset.patab;
+    $$('.patab-btn').forEach((b) => {
+      b.className = b === btn
+        ? 'patab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-100 text-indigo-900'
+        : 'patab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700';
+    });
+    renderPmjayAdminPortal();
+  });
+});
+
+function renderPmjayAdminPortal() {
+  const kpiEl = $('#pmjay-admin-kpis');
+  const listEl = $('#pmjay-admin-list');
+  if (!kpiEl || !listEl) return;
+
+  const finalBills = state.indents.filter((i) => i.status === 'Billed_Closed');
+  const sentRx = state.indents;
+  const returnChallans = state.indents.filter((i) => Boolean(i.return_challan_no) || (i.line_items || []).some((li) => Number(li.qty_returned || 0) > 0));
+  const netReady = state.indents.filter((i) => i.status === 'Ready_To_Bill' || i.status === 'Billed_Closed');
+
+  $('#pa-cnt-bills').textContent = finalBills.length;
+  $('#pa-cnt-rx').textContent = sentRx.length;
+  $('#pa-cnt-ret').textContent = returnChallans.length;
+  $('#pa-cnt-net').textContent = netReady.length;
+
+  let totalPaidBillsAmt = 0;
+  finalBills.forEach((ind) => {
+    totalPaidBillsAmt += splitBillsForIndent(ind).paidTotal;
+  });
+
+  kpiEl.innerHTML = [
+    ['Final Bills Sent', finalBills.length, 'bg-indigo-50 border-indigo-200'],
+    ['Sent Prescriptions', sentRx.length, 'bg-white border-slate-200'],
+    ['Return Challans', returnChallans.length, 'bg-purple-50 border-purple-200'],
+    ['Paid Bills Total', `₹${totalPaidBillsAmt.toFixed(2)}`, 'bg-amber-50 border-amber-200'],
+  ].map(([lbl, val, cls]) => `
+    <div class="rounded-xl border p-3 ${cls}">
+      <div class="text-[11px] font-bold text-slate-500 uppercase">${lbl}</div>
+      <div class="text-lg sm:text-xl font-bold text-slate-900">${val}</div>
+    </div>
+  `).join('');
+
+  const list = state.pmjayAdminTab === 'Final_Bills'
+    ? finalBills
+    : state.pmjayAdminTab === 'Sent_Rx'
+      ? sentRx
+      : state.pmjayAdminTab === 'Return_Challans'
+        ? returnChallans
+        : netReady;
+
+  if (list.length === 0) {
+    listEl.innerHTML = '<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-400 text-sm">No records in this section</div>';
+    return;
+  }
+
+  listEl.innerHTML = list.map((ind) => {
+    const isPmjay = ind.patient_type === 'PMJAY';
+    const hasReturns = Boolean(ind.return_challan_no) || (ind.line_items || []).some((li) => Number(li.qty_returned || 0) > 0);
+    const { pmjayFreeItems, paidItems, paidTotal } = splitBillsForIndent(ind);
+    const indJson = JSON.stringify(ind).replace(/'/g, '&#39;');
+    const retCount = (ind.line_items || []).reduce((acc, li) => acc + Number(li.qty_returned || 0), 0);
+
+    return `
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 pb-2.5">
+          <div class="space-y-1">
+            <div class="font-bold text-slate-900">
+              ${ind.patient_name} (${ind.uhid})
+              <span class="ml-1 text-[10px] font-bold px-2 py-0.5 rounded ${isPmjay ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${isPmjay ? 'PM-JAY' : 'Non-PMJAY'}</span>
+            </div>
+            <div class="text-xs text-slate-500">${ind.indent_code} • ${ind.ward_ot} • <span class="font-semibold text-teal-800">Resident: ${ind.doctor_name || ''}</span></div>
+            ${renderTimestampsStrip(ind)}
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            ${statusBadge(ind.status)}
+            <button onclick="viewPrescription(${ind.id})" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-semibold">View Rx</button>
+            ${ind.challan_no ? `<button onclick="viewChallanAndReturns(${ind.id})" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white text-xs font-semibold">Delivery Challan</button>` : ''}
+            ${hasReturns ? `<button onclick="viewReturnChallan(${ind.id})" class="px-2.5 py-1 rounded-lg bg-purple-600 text-white text-xs font-semibold">Return Challan</button>` : ''}
+          </div>
+        </div>
+
+        ${state.pmjayAdminTab === 'Return_Challans' ? `
+          <div class="bg-purple-50/70 border border-purple-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div>
+              <strong>Return Challan:</strong> ${ind.return_challan_no || ('RET-' + (ind.challan_no || ind.indent_code))} •
+              Total Units Returned: <strong>${retCount}</strong> •
+              Confirmed: <strong>${ind.return_confirmed_at ? formatDateTime(ind.return_confirmed_at) : 'Pending Supplier Confirmation'}</strong>
+            </div>
+            <button onclick='window.generateReturnChallanPDF(${indJson})' class="px-3 py-1.5 rounded-lg bg-purple-600 text-white font-bold">Download Return Challan PDF</button>
+          </div>
+        ` : ''}
+
+        ${(state.pmjayAdminTab === 'Final_Bills' || state.pmjayAdminTab === 'Net_Summary') ? `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="border border-emerald-200 rounded-xl p-3 bg-emerald-50/50 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-emerald-900">Bill 1: PM-JAY Free Items (MOU)</span>
+                <span class="text-xs font-bold text-emerald-800">₹0.00</span>
+              </div>
+              <div class="text-[11px] text-emerald-800">${pmjayFreeItems.length} item(s) net consumed under PM-JAY package</div>
+              <button onclick='window.generateSplitBillPDF(${indJson}, "PMJAY_FREE")' class="w-full py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">Download Bill 1 PDF</button>
+            </div>
+            <div class="border border-amber-200 rounded-xl p-3 bg-amber-50/50 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-amber-900">Bill 2: Paid / Non-PMJAY Items</span>
+                <span class="text-xs font-bold text-amber-900">₹${paidTotal.toFixed(2)}</span>
+              </div>
+              <div class="text-[11px] text-amber-900">${paidItems.length} chargeable item(s) net consumed</div>
+              <button onclick='window.generateSplitBillPDF(${indJson}, "PAID")' class="w-full py-1.5 rounded-lg bg-amber-600 text-white text-xs font-bold">Download Bill 2 PDF</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap justify-end gap-2">
+            <button onclick="viewFinalBills(${ind.id})" class="px-3 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs font-bold">Inspect Both Bills</button>
+            <button onclick='window.generateSplitBillPDF(${indJson}, "BOTH")' class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold">Download Combined 2-Bill PDF</button>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
 // ==================== ADMIN MONTHLY AUDIT ====================
 function renderAccountsPortal() {
   const counts = {
@@ -1180,7 +1707,7 @@ function renderAccountsPortal() {
         </td>
         <td class="px-3 py-2">
           <div class="font-semibold">${ind.patient_name} (${ind.uhid})</div>
-          <div class="text-[11px] text-slate-500">${ind.patient_type === 'PMJAY' ? 'PM-JAY' : 'Non-PMJAY'} • ${ind.ward_ot}</div>
+          <div class="text-[11px] text-slate-500">${ind.patient_type === 'PMJAY' ? 'PM-JAY' : 'Non-PMJAY'} • ${ind.ward_ot} • ${ind.doctor_name || ''}</div>
         </td>
         <td class="px-3 py-2 text-xs">${ind.challan_no || '-'}</td>
         <td class="px-3 py-2">${statusBadge(ind.status)}</td>
@@ -1188,6 +1715,7 @@ function renderAccountsPortal() {
         <td class="px-3 py-2 text-right space-x-1">
           <button onclick="viewPrescription(${ind.id})" class="px-2 py-1 rounded bg-slate-900 text-white text-xs">Rx</button>
           ${ind.challan_no ? `<button onclick="viewChallanAndReturns(${ind.id})" class="px-2 py-1 rounded bg-sky-600 text-white text-xs">Challan</button>` : ''}
+          ${ind.return_challan_no ? `<button onclick="viewReturnChallan(${ind.id})" class="px-2 py-1 rounded bg-purple-600 text-white text-xs">Ret</button>` : ''}
         </td>
       </tr>
     `;

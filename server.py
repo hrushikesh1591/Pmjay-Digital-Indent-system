@@ -144,6 +144,8 @@ def init_db():
                 created_at TEXT NOT NULL DEFAULT TO_CHAR(NOW() AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM-DD HH24:MI:SS'),
                 issued_at TEXT NULL,
                 returned_at TEXT NULL,
+                return_challan_no TEXT NULL,
+                return_confirmed_at TEXT NULL,
                 closed_at TEXT NULL
             )""",
             """CREATE TABLE IF NOT EXISTS indent_line_items (
@@ -244,6 +246,8 @@ def init_db():
             created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
             issued_at TEXT NULL,
             returned_at TEXT NULL,
+            return_challan_no TEXT NULL,
+            return_confirmed_at TEXT NULL,
             closed_at TEXT NULL,
             FOREIGN KEY (created_by_doctor_id) REFERENCES doctors(id)
         );
@@ -294,6 +298,8 @@ def init_db():
     ensure_column(conn, "patient_indents", "patient_age", "TEXT NULL")
     ensure_column(conn, "patient_indents", "patient_sex", "TEXT NULL")
     ensure_column(conn, "patient_indents", "allergies", "TEXT NULL")
+    ensure_column(conn, "patient_indents", "return_challan_no", "TEXT NULL")
+    ensure_column(conn, "patient_indents", "return_confirmed_at", "TEXT NULL")
     ensure_column(conn, "indent_line_items", "patient_charge_rate", "REAL NULL")
     ensure_column(conn, "indent_line_items", "is_mou_covered", "INTEGER NOT NULL DEFAULT 1")
     ensure_column(conn, "indent_line_items", "needs_supplier_naming", "INTEGER NOT NULL DEFAULT 0")
@@ -625,18 +631,22 @@ class IndentHandler(BaseHTTPRequestHandler):
                 if action == "addon":
                     doc_id = int(data.get("doctor_id", indent["created_by_doctor_id"]))
                     doc = conn.execute("SELECT id, name FROM doctors WHERE id = ?", (doc_id,)).fetchone()
+                    added_names = []
                     for it in data.get("items", []):
-                        mi = conn.execute("SELECT id, item_name, unit, approx_rate, is_returnable, is_mou_covered FROM master_items WHERE id = ?", (int(it.get("item_id", 0)),)).fetchone()
+                        mi = conn.execute("SELECT id, item_name, unit, approx_rate, is_returnable, is_mou_covered, is_active FROM master_items WHERE id = ?", (int(it.get("item_id", 0)),)).fetchone()
                         if mi:
                             p_rate = calc_patient_charge_rate(indent["patient_type"], mi["is_mou_covered"], mi["approx_rate"])
+                            needs_naming = 1 if mi["is_active"] == 0 else 0
+                            qty = max(1, int(it.get("qty", 1)))
                             conn.execute(
                                 """INSERT INTO indent_line_items
-                                   (indent_id, item_id, item_name_snapshot, unit_snapshot, rate_snapshot, patient_charge_rate, is_returnable, is_mou_covered, doctor_id, qty_requested, qty_issued, qty_returned, net_used, is_addon)
-                                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, 0, 1)""",
-                                (indent_id, mi["id"], mi["item_name"], mi["unit"], mi["approx_rate"], p_rate, mi["is_returnable"], mi["is_mou_covered"], doc_id, max(1, int(it.get("qty", 1)))),
+                                   (indent_id, item_id, item_name_snapshot, unit_snapshot, rate_snapshot, patient_charge_rate, is_returnable, is_mou_covered, doctor_id, qty_requested, qty_issued, qty_returned, net_used, is_addon, needs_supplier_naming)
+                                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, 0, 1, ?)""",
+                                (indent_id, mi["id"], mi["item_name"], mi["unit"], mi["approx_rate"], p_rate, mi["is_returnable"], mi["is_mou_covered"], doc_id, qty, needs_naming),
                             )
+                            added_names.append(f"{mi['item_name']} x{qty}")
                     conn.execute("UPDATE patient_indents SET status = 'Pending' WHERE id = ?", (indent_id,))
-                    add_audit(conn, indent_id, "Doctor", doc["name"] if doc else "Resident", "ADDON_ADDED", "Added add-on items to folder")
+                    add_audit(conn, indent_id, "Doctor", doc["name"] if doc else "Resident", "ADDON_ADDED", "Added add-on items: " + (", ".join(added_names) or "items"))
                     conn.commit()
                     return self._send_json({"indent": fetch_indent_full(conn, indent_id)})
 
@@ -682,20 +692,33 @@ class IndentHandler(BaseHTTPRequestHandler):
                     ret_map = data.get("returned_qtys", {})
                     actor = str(data.get("actor_name", "Resident / OT Nurse")).strip()
                     has_ret = False
+                    has_unissued_addon = False
                     for li in indent["line_items"]:
-                        q_ret = max(0, min(int(li["qty_issued"]), int(ret_map.get(str(li["id"]), 0))))
+                        q_iss = int(li["qty_issued"])
+                        if q_iss == 0 and int(li["qty_requested"]) > 0 and not (li.get("supplier_remark") or "").strip():
+                            has_unissued_addon = True
+                        q_ret = max(0, min(q_iss, int(ret_map.get(str(li["id"]), 0))))
                         if q_ret > 0:
                             has_ret = True
-                        net = max(0, int(li["qty_issued"]) - q_ret)
+                        net = max(0, q_iss - q_ret)
                         conn.execute("UPDATE indent_line_items SET qty_returned = ?, net_used = ? WHERE id = ?", (q_ret, net, li["id"]))
-                    nxt = "Return_Pending" if has_ret else "Ready_To_Bill"
-                    conn.execute("UPDATE patient_indents SET status = ?, returned_at = datetime('now', 'localtime') WHERE id = ?", (nxt, indent_id))
-                    add_audit(conn, indent_id, "Doctor", actor, "RETURN_SUBMITTED", "Returned unused items logged" if has_ret else "All issued items consumed (0 returns)")
+                    ret_challan_no = indent.get("return_challan_no")
+                    if has_ret and not ret_challan_no:
+                        ret_challan_no = f"RET-{datetime.now().strftime('%Y%m%d')}-{secrets.token_hex(2).upper()}"
+                    if indent["status"] == "Pending" and has_unissued_addon:
+                        nxt = "Pending"
+                    else:
+                        nxt = "Return_Pending" if has_ret else "Ready_To_Bill"
+                    conn.execute(
+                        "UPDATE patient_indents SET status = ?, return_challan_no = ?, returned_at = datetime('now', 'localtime') WHERE id = ?",
+                        (nxt, ret_challan_no, indent_id),
+                    )
+                    add_audit(conn, indent_id, "Doctor", actor, "RETURN_SUBMITTED", f"Return Challan {ret_challan_no} logged" if has_ret else "All issued items consumed (0 returns)")
                     conn.commit()
                     return self._send_json({"indent": fetch_indent_full(conn, indent_id)})
 
                 if action == "confirm-return":
-                    conn.execute("UPDATE patient_indents SET status = 'Ready_To_Bill' WHERE id = ?", (indent_id,))
+                    conn.execute("UPDATE patient_indents SET status = 'Ready_To_Bill', return_confirmed_at = datetime('now', 'localtime') WHERE id = ?", (indent_id,))
                     add_audit(conn, indent_id, "Supplier", "Ranchhodrai Medical Store", "RETURN_CONFIRMED", "Supplier confirmed returned stock received")
                     conn.commit()
                     return self._send_json({"indent": fetch_indent_full(conn, indent_id)})
