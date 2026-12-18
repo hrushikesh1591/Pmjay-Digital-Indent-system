@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gdch-omfs-indent-v1';
+const CACHE_NAME = 'gdch-omfs-indent-v2';
 const ASSETS = ['/', '/index.html', '/js/app.js', '/js/pdf.js', '/manifest.json', '/icon.svg'];
 
 self.addEventListener('install', (event) => {

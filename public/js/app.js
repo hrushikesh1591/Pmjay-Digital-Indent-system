@@ -141,8 +141,8 @@ $('#gate-choose-supplier').addEventListener('click', () => {
   }
   openModal('Supplier Portal Access', `
     <div class="space-y-3">
-      <p class="text-xs text-slate-500">Enter Ranchhodrai Medical Store PIN (default: 5678)</p>
-      <input id="role-pin-inp" type="password" inputmode="numeric" value="5678" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
+      <p class="text-xs text-slate-500">Enter Ranchhodrai Medical Store PIN</p>
+      <input id="role-pin-inp" type="password" inputmode="numeric" placeholder="Enter Supplier PIN" autofocus class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
       <button id="btn-verify-sup-pin" class="w-full py-2.5 rounded-xl bg-amber-600 text-white font-bold text-sm">Open Supplier Portal</button>
     </div>
   `);
@@ -178,8 +178,8 @@ $('#gate-choose-pmjay-admin').addEventListener('click', () => {
   }
   openModal('PM-JAY Admin Portal Access', `
     <div class="space-y-3">
-      <p class="text-xs text-slate-500">Enter PM-JAY Admin PIN (default: 9999)</p>
-      <input id="pmjay-admin-pin-inp" type="password" inputmode="numeric" value="9999" autofocus class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
+      <p class="text-xs text-slate-500">Enter PM-JAY Admin PIN</p>
+      <input id="pmjay-admin-pin-inp" type="password" inputmode="numeric" placeholder="Enter Admin PIN" autofocus class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
       <button id="btn-verify-pmjay-admin-pin" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-sm">Open PM-JAY Admin Portal</button>
     </div>
   `);
@@ -219,8 +219,8 @@ $('#btn-admin-unlock').addEventListener('click', () => {
   }
   openModal('Admin Debug & Audit Access', `
     <div class="space-y-3">
-      <p class="text-xs text-slate-500">Enter Admin PIN to inspect Resident, Supplier &amp; Monthly Audit portals (default: 9999)</p>
-      <input id="admin-pin-inp" type="password" inputmode="numeric" value="9999" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
+      <p class="text-xs text-slate-500">Enter Admin PIN to inspect Resident, Supplier &amp; Monthly Audit portals</p>
+      <input id="admin-pin-inp" type="password" inputmode="numeric" placeholder="Enter Admin PIN" autofocus class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
       <button id="btn-verify-admin-pin" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-bold text-sm">Unlock Admin Mode</button>
     </div>
   `);
@@ -445,7 +445,7 @@ $('#btn-change-pin').addEventListener('click', () => {
     <div class="space-y-3">
       <div>
         <label class="block text-xs font-semibold text-slate-600 mb-1">Current PIN (or Admin PIN)</label>
-        <input id="cp-old-pin" type="password" inputmode="numeric" maxlength="6" placeholder="1234" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        <input id="cp-old-pin" type="password" inputmode="numeric" maxlength="6" placeholder="Current PIN" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
       </div>
       <div>
         <label class="block text-xs font-semibold text-slate-600 mb-1">New 4-6 Digit PIN</label>
