@@ -13,3 +13,5 @@ services:
         value: "5678"
       - key: PMJAY_ADMIN_PIN
         value: "9999"
+      - key: MASTER_ADMIN_PIN
+        value: "1010"

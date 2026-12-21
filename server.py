@@ -5,7 +5,7 @@ Supports:
 - Ward (default) / OPD / OT locations
 - Supplier partial issue ("1 only") + Printable Delivery Challan visible to Residents
 - Month-wise & Day-wise audit grouping
-- Role PIN gates (Doctor PIN, Supplier PIN 5678, Admin PIN 9999)
+- Role PIN gates (Doctor PIN, Supplier PIN 5678, PM-JAY Admin PIN 9999, Master Admin PIN 1010)
 """
 
 import csv
@@ -31,7 +31,8 @@ if not IS_POSTGRES:
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 SUPPLIER_PIN = os.environ.get("PMJAY_SUPPLIER_PIN", "5678")
-ADMIN_PIN = os.environ.get("PMJAY_ADMIN_PIN", "9999")
+PMJAY_ADMIN_PIN = os.environ.get("PMJAY_ADMIN_PIN", "9999")
+ADMIN_PIN = os.environ.get("MASTER_ADMIN_PIN", "1010")
 
 
 class DBConn:
@@ -532,7 +533,8 @@ class IndentHandler(BaseHTTPRequestHandler):
         try:
             if path == "/api/auth/verify-pin":
                 doc = conn.execute("SELECT * FROM doctors WHERE id = ? AND is_active = 1", (int(data.get("doctor_id", 0)),)).fetchone()
-                if not doc or str(data.get("pin", "")) != doc["pin"]:
+                pin = str(data.get("pin", "")).strip()
+                if not doc or pin not in (doc["pin"], ADMIN_PIN):
                     return self._send_json({"ok": False, "error": "Invalid Resident PIN"}, 401)
                 d = dict(doc)
                 d.pop("pin", None)
@@ -553,9 +555,11 @@ class IndentHandler(BaseHTTPRequestHandler):
 
             if path == "/api/auth/verify-role":
                 role = str(data.get("role", "")).lower()
-                pin = str(data.get("pin", ""))
+                pin = str(data.get("pin", "")).strip()
                 if role == "admin" and pin == ADMIN_PIN:
                     return self._send_json({"ok": True, "role": "admin"})
+                if role == "pmjay-admin" and pin in (PMJAY_ADMIN_PIN, ADMIN_PIN):
+                    return self._send_json({"ok": True, "role": "pmjay-admin"})
                 if role == "supplier" and pin in (SUPPLIER_PIN, ADMIN_PIN):
                     return self._send_json({"ok": True, "role": "supplier"})
                 return self._send_json({"ok": False, "error": "Invalid PIN"}, 401)

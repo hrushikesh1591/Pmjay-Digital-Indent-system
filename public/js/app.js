@@ -136,6 +136,9 @@ $('#gate-choose-supplier').addEventListener('click', () => {
     state.role = 'supplier';
     $('#header-role-label').textContent = 'Supplier Portal (Admin View)';
     $('#btn-switch-portal').classList.remove('hidden');
+    syncBottomNavLabels();
+    setBottomNavActive(1);
+    renderSupplierPortal();
     showTab('supplier');
     return;
   }
@@ -187,7 +190,7 @@ $('#gate-choose-pmjay-admin').addEventListener('click', () => {
     try {
       await api('/api/auth/verify-role', {
         method: 'POST',
-        body: JSON.stringify({ role: 'admin', pin: $('#pmjay-admin-pin-inp').value.trim() }),
+        body: JSON.stringify({ role: 'pmjay-admin', pin: $('#pmjay-admin-pin-inp').value.trim() }),
       });
       closeModal();
       state.role = 'pmjay-admin';
@@ -245,7 +248,33 @@ $('#btn-admin-unlock').addEventListener('click', () => {
 });
 
 $$('.nav-btn').forEach((btn) => {
-  btn.addEventListener('click', () => showTab(btn.dataset.tab));
+  btn.addEventListener('click', () => {
+    const tab = btn.dataset.tab;
+    if (tab === 'supplier') {
+      state.role = 'supplier';
+      syncBottomNavLabels();
+      setBottomNavActive(1);
+      renderSupplierPortal();
+    } else if (tab === 'pmjay-admin') {
+      state.role = 'pmjay-admin';
+      syncBottomNavLabels();
+      setBottomNavActive(1);
+      renderPmjayAdminPortal();
+    } else if (tab === 'doctor') {
+      state.role = 'resident';
+      syncBottomNavLabels();
+      setBottomNavActive(1);
+      renderDoctorFolders();
+    } else if (tab === 'accounts') {
+      state.role = 'admin';
+      renderAccountsPortal();
+    } else if (tab === 'assets') {
+      state.role = 'resident';
+      syncBottomNavLabels();
+      setBottomNavActive(3);
+    }
+    showTab(tab);
+  });
 });
 
 // Mobile Bottom Nav (Resident: New Rx / Folders / Catalog; Supplier: To Issue / Returns / Net Summary)

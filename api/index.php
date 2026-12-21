@@ -18,7 +18,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 }
 
 define('SUPPLIER_PIN', '5678');
-define('ADMIN_PIN', '9999');
+define('PMJAY_ADMIN_PIN', '9999');
+define('ADMIN_PIN', '1010');
 
 function json_out(array $data, int $code = 200): void {
     http_response_code($code);
@@ -96,11 +97,15 @@ try {
     if ($method === 'POST' && $route === '/auth/verify-pin') {
         $in = json_in();
         $docId = (int)($in['doctor_id'] ?? 0);
-        $pin = (string)($in['pin'] ?? '');
+        $pin = trim((string)($in['pin'] ?? ''));
         $stmt = $pdo->prepare('SELECT * FROM doctors WHERE id = ? AND is_active = 1');
         $stmt->execute([$docId]);
         $doc = $stmt->fetch();
-        if (!$doc || ($doc['pin_hash'] === 'DEFAULT_1234' ? $pin !== '1234' : !password_verify($pin, $doc['pin_hash']))) {
+        $pinOk = $doc && (
+            $pin === ADMIN_PIN ||
+            ($doc['pin_hash'] === 'DEFAULT_1234' ? $pin === '1234' : password_verify($pin, $doc['pin_hash']))
+        );
+        if (!$pinOk) {
             json_out(['ok' => false, 'error' => 'Invalid Resident PIN'], 401);
         }
         unset($doc['pin_hash']);
@@ -130,8 +135,9 @@ try {
     if ($method === 'POST' && $route === '/auth/verify-role') {
         $in = json_in();
         $role = strtolower((string)($in['role'] ?? ''));
-        $pin = (string)($in['pin'] ?? '');
+        $pin = trim((string)($in['pin'] ?? ''));
         if ($role === 'admin' && $pin === ADMIN_PIN) json_out(['ok' => true, 'role' => 'admin']);
+        if ($role === 'pmjay-admin' && ($pin === PMJAY_ADMIN_PIN || $pin === ADMIN_PIN)) json_out(['ok' => true, 'role' => 'pmjay-admin']);
         if ($role === 'supplier' && ($pin === SUPPLIER_PIN || $pin === ADMIN_PIN)) json_out(['ok' => true, 'role' => 'supplier']);
         json_out(['ok' => false, 'error' => 'Invalid PIN'], 401);
     }
