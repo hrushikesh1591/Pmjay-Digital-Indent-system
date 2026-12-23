@@ -27,6 +27,24 @@ const state = {
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => Array.from(document.querySelectorAll(sel));
 
+function escapeHtml(val) {
+  return String(val ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+window.printIndentDoc = function printIndentDoc(indentId, docType, arg1, arg2) {
+  const ind = state.indents.find((i) => i.id === indentId);
+  if (!ind) return;
+  if (docType === 'rx') return window.generatePrescriptionPDF(ind, arg1);
+  if (docType === 'challan') return window.generateChallanPDF(ind, arg1);
+  if (docType === 'return') return window.generateReturnChallanPDF(ind, arg1);
+  if (docType === 'bill') return window.generateSplitBillPDF(ind, arg1, arg2);
+};
+
 function capitalizeFirst(str) {
   const s = String(str || '').trim();
   return s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
@@ -68,11 +86,16 @@ function splitBillsForIndent(ind) {
   const netItems = (ind.line_items || []).filter((li) => Number(li.net_used || 0) > 0);
   const pmjayFreeItems = netItems.filter((li) => isPmjay && Number(li.is_mou_covered) === 1);
   const paidItems = netItems.filter((li) => !(isPmjay && Number(li.is_mou_covered) === 1));
-  const paidTotal = paidItems.reduce((acc, li) => {
+  const sumItems = (items) => items.reduce((acc, li) => {
     const r = li.rate_snapshot != null ? Number(li.rate_snapshot) : 0;
     return acc + Number(li.net_used || 0) * r;
   }, 0);
-  return { pmjayFreeItems, paidItems, paidTotal };
+  return {
+    pmjayFreeItems,
+    paidItems,
+    pmjayTotal: sumItems(pmjayFreeItems),
+    paidTotal: sumItems(paidItems),
+  };
 }
 
 function showToast(msg, isError = false) {
@@ -161,6 +184,7 @@ $('#gate-choose-supplier').addEventListener('click', () => {
       $('#btn-switch-portal').classList.remove('hidden');
       syncBottomNavLabels();
       setBottomNavActive(1);
+      renderSupplierPortal();
       showTab('supplier');
     } catch (e) {
       showToast(e.message, true);
@@ -361,7 +385,6 @@ async function bootstrap() {
 
   renderDoctorSelect();
   renderKits();
-  renderItemDatalist();
   renderSignaturesGrid();
   renderCatalogTable();
   const savedDoc = localStorage.getItem('gdch_active_doctor');
@@ -897,15 +920,24 @@ function renderDoctorFolders() {
 }
 
 window.quickAllUsed = async function quickAllUsed(indentId) {
+  const ind = state.indents.find((i) => i.id === indentId);
+  const returned_qtys = {};
+  if (ind) {
+    (ind.line_items || []).forEach((li) => {
+      if (Number(li.qty_issued || 0) > 0 && Number(li.qty_returned || 0) === 0) {
+        returned_qtys[String(li.id)] = 0;
+      }
+    });
+  }
   await api(`/api/indents/${indentId}/return`, {
     method: 'POST',
     body: JSON.stringify({
       actor_name: state.activeDoctor ? state.activeDoctor.name : 'Resident',
-      returned_qtys: {},
+      returned_qtys,
     }),
   });
   await loadIndents();
-  showToast('Marked all issued items as consumed (0 returns)');
+  showToast('Marked remaining issued items as consumed (0 new returns)');
 };
 
 // ==================== MODALS (Native <dialog>) ====================
@@ -1278,8 +1310,8 @@ window.viewPrescription = function viewPrescription(indentId) {
       </div>
     </div>
     <div class="grid grid-cols-2 gap-2">
-      <button onclick='window.generatePrescriptionPDF(${indJson})' class="py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Download Rx PDF</button>
-      <button onclick='window.generatePrescriptionPDF(${indJson}, {share:true})' class="py-2 rounded-xl bg-teal-600 text-white text-xs font-bold">Share Rx PDF</button>
+      <button onclick="printIndentDoc(${ind.id}, 'rx')" class="py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Download Rx PDF</button>
+      <button onclick="printIndentDoc(${ind.id}, 'rx', {share:true})" class="py-2 rounded-xl bg-teal-600 text-white text-xs font-bold">Share Rx PDF</button>
     </div>
   `);
 };
@@ -1287,10 +1319,11 @@ window.viewPrescription = function viewPrescription(indentId) {
 window.viewChallanAndReturns = function viewChallanAndReturns(indentId) {
   const ind = state.indents.find((i) => i.id === indentId);
   if (!ind) return;
+  const allChallans = Array.from(new Set([ind.challan_no, ...(ind.line_items || []).map((li) => li.challan_no)].filter(Boolean)));
   const rowsHtml = (ind.line_items || []).map((li, idx) => `
     <tr class="border-b border-slate-200">
       <td class="py-1.5 px-2 text-center">${idx + 1}</td>
-      <td class="py-1.5 px-2 font-medium">${li.item_name_snapshot}</td>
+      <td class="py-1.5 px-2 font-medium">${li.item_name_snapshot}${li.is_addon ? ' <span class="text-[10px] font-bold px-1 py-0.5 rounded bg-teal-100 text-teal-800">Add-on</span>' : ''}${li.challan_no ? `<div class="text-[10px] text-sky-700 font-semibold">${li.challan_no}</div>` : ''}</td>
       <td class="py-1.5 px-2 text-center">${li.qty_requested}</td>
       <td class="py-1.5 px-2 text-center font-semibold text-sky-700">${li.qty_issued}</td>
       <td class="py-1.5 px-2 text-center font-semibold text-purple-700">${li.qty_returned}</td>
@@ -1299,12 +1332,11 @@ window.viewChallanAndReturns = function viewChallanAndReturns(indentId) {
     </tr>
   `).join('');
 
-  const indJson = JSON.stringify(ind).replace(/'/g, '&#39;');
   openModal(`Delivery Challan & Return Summary`, `
     <div class="border border-slate-300 rounded-xl p-4 bg-white space-y-3">
       <div class="flex items-center justify-between border-b border-slate-200 pb-2">
         <div>
-          <div class="font-bold text-sm text-slate-900">Challan: ${ind.challan_no || 'Pending'}</div>
+          <div class="font-bold text-sm text-slate-900">Challan(s): ${allChallans.length ? allChallans.join(' • ') : 'Pending'}</div>
           <div class="text-xs text-slate-500">${ind.patient_name} (${ind.uhid}) • ${ind.ward_ot} • ${ind.doctor_name || ''}</div>
         </div>
         ${statusBadge(ind.status)}
@@ -1320,8 +1352,8 @@ window.viewChallanAndReturns = function viewChallanAndReturns(indentId) {
       </div>
     </div>
     <div class="grid grid-cols-2 gap-2">
-      <button onclick='window.generateChallanPDF(${indJson})' class="py-2 rounded-xl bg-sky-600 text-white text-xs font-bold">Download Challan PDF</button>
-      <button onclick='window.generateChallanPDF(${indJson}, {share:true})' class="py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Share Challan PDF</button>
+      <button onclick="printIndentDoc(${ind.id}, 'challan')" class="py-2 rounded-xl bg-sky-600 text-white text-xs font-bold">Download Challan PDF</button>
+      <button onclick="printIndentDoc(${ind.id}, 'challan', {share:true})" class="py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Share Challan PDF</button>
     </div>
   `);
 };
@@ -1341,7 +1373,6 @@ window.viewReturnChallan = function viewReturnChallan(indentId) {
     </tr>
   `).join('');
 
-  const indJson = JSON.stringify(ind).replace(/'/g, '&#39;');
   openModal('Return Challan', `
     <div class="border border-purple-200 rounded-xl p-4 bg-white space-y-3">
       <div class="flex items-center justify-between border-b border-slate-200 pb-2">
@@ -1363,8 +1394,8 @@ window.viewReturnChallan = function viewReturnChallan(indentId) {
       </div>
     </div>
     <div class="grid grid-cols-2 gap-2">
-      <button onclick='window.generateReturnChallanPDF(${indJson})' class="py-2 rounded-xl bg-purple-600 text-white text-xs font-bold">Download Return Challan PDF</button>
-      <button onclick='window.generateReturnChallanPDF(${indJson}, {share:true})' class="py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Share Return Challan</button>
+      <button onclick="printIndentDoc(${ind.id}, 'return')" class="py-2 rounded-xl bg-purple-600 text-white text-xs font-bold">Download Return Challan PDF</button>
+      <button onclick="printIndentDoc(${ind.id}, 'return', {share:true})" class="py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Share Return Challan</button>
     </div>
   `);
 };
@@ -1372,17 +1403,21 @@ window.viewReturnChallan = function viewReturnChallan(indentId) {
 window.viewFinalBills = function viewFinalBills(indentId) {
   const ind = state.indents.find((i) => i.id === indentId);
   if (!ind) return;
-  const { pmjayFreeItems, paidItems, paidTotal } = splitBillsForIndent(ind);
-  const indJson = JSON.stringify(ind).replace(/'/g, '&#39;');
+  const { pmjayFreeItems, paidItems, pmjayTotal, paidTotal } = splitBillsForIndent(ind);
 
-  const freeRows = pmjayFreeItems.map((li, idx) => `
-    <tr class="border-b border-emerald-100">
-      <td class="py-1 px-2 text-center">${idx + 1}</td>
-      <td class="py-1 px-2">${li.item_name_snapshot}</td>
-      <td class="py-1 px-2 text-center font-bold">${li.net_used}</td>
-      <td class="py-1 px-2 text-right">₹0.00</td>
-    </tr>
-  `).join('') || '<tr><td colspan="4" class="py-2 text-center text-slate-400">No PM-JAY MOU Free items</td></tr>';
+  const freeRows = pmjayFreeItems.map((li, idx) => {
+    const r = li.rate_snapshot != null ? Number(li.rate_snapshot) : 0;
+    const amt = Number(li.net_used || 0) * r;
+    return `
+      <tr class="border-b border-emerald-100">
+        <td class="py-1 px-2 text-center">${idx + 1}</td>
+        <td class="py-1 px-2">${li.item_name_snapshot}${li.is_addon ? ' <span class="text-[10px] font-bold text-teal-700">(Add-on)</span>' : ''}${li.challan_no ? `<div class="text-[10px] text-slate-400">${li.challan_no}</div>` : ''}</td>
+        <td class="py-1 px-2 text-center font-bold">${li.net_used}</td>
+        <td class="py-1 px-2 text-right">${li.rate_snapshot != null ? '₹' + r.toFixed(2) : '-'}</td>
+        <td class="py-1 px-2 text-right font-bold">₹${amt.toFixed(2)}</td>
+      </tr>
+    `;
+  }).join('') || '<tr><td colspan="5" class="py-2 text-center text-slate-400">No PM-JAY MOU items</td></tr>';
 
   const paidRows = paidItems.map((li, idx) => {
     const r = li.rate_snapshot != null ? Number(li.rate_snapshot) : 0;
@@ -1390,7 +1425,7 @@ window.viewFinalBills = function viewFinalBills(indentId) {
     return `
       <tr class="border-b border-amber-100">
         <td class="py-1 px-2 text-center">${idx + 1}</td>
-        <td class="py-1 px-2">${li.item_name_snapshot}</td>
+        <td class="py-1 px-2">${li.item_name_snapshot}${li.is_addon ? ' <span class="text-[10px] font-bold text-teal-700">(Add-on)</span>' : ''}${li.challan_no ? `<div class="text-[10px] text-slate-400">${li.challan_no}</div>` : ''}</td>
         <td class="py-1 px-2 text-center font-bold">${li.net_used}</td>
         <td class="py-1 px-2 text-right">${li.rate_snapshot != null ? '₹' + r.toFixed(2) : '-'}</td>
         <td class="py-1 px-2 text-right font-bold">₹${amt.toFixed(2)}</td>
@@ -1398,35 +1433,39 @@ window.viewFinalBills = function viewFinalBills(indentId) {
     `;
   }).join('') || '<tr><td colspan="5" class="py-2 text-center text-slate-400">No Paid / Non-PMJAY items</td></tr>';
 
-  openModal('Final Net Summary — 2 Split Bills', `
+  openModal('Final Cumulative Net Summary — 2 Split Bills', `
     <div class="space-y-3">
       <div class="text-xs text-slate-600">
-        <strong>${ind.patient_name}</strong> (${ind.uhid}) • ${ind.patient_type === 'PMJAY' ? 'PM-JAY' : 'Non-PMJAY'} • Resident: <strong>${ind.doctor_name || ''}</strong>
+        <strong>${ind.patient_name}</strong> (${ind.uhid}) • <span class="font-bold ${ind.patient_type === 'PMJAY' ? 'text-emerald-700' : 'text-amber-700'}">${ind.patient_type === 'PMJAY' ? 'PM-JAY' : 'Non-PMJAY'}</span> • Resident: <strong>${ind.doctor_name || ''}</strong>
+        <div class="text-[11px] text-slate-500 mt-0.5">Cumulative across all approved Challans; returned items/quantities are omitted.</div>
       </div>
       ${renderTimestampsStrip(ind)}
       <div class="border border-emerald-200 rounded-xl p-3 bg-emerald-50/40 space-y-2">
-        <div class="flex items-center justify-between">
-          <div class="text-xs font-bold text-emerald-900">Bill 1: PM-JAY Free Items (MOU Covered)</div>
-          <span class="text-xs font-bold text-emerald-800">₹0.00</span>
+        <div class="flex flex-wrap items-center justify-between gap-1">
+          <div>
+            <div class="text-xs font-bold text-emerald-900">Bill 1: PM-JAY Items (Claimable from PM-JAY Funds)</div>
+            <div class="text-[10px] text-emerald-700">Patient Payable: ₹0.00 (MOU Covered) • Supplier Claim Rate Applied</div>
+          </div>
+          <span class="text-xs font-bold text-emerald-900">₹${pmjayTotal.toFixed(2)}</span>
         </div>
         <table class="w-full text-xs bg-white rounded border border-emerald-200">
-          <thead class="bg-emerald-100/70"><tr><th class="py-1 px-2">#</th><th class="text-left py-1 px-2">Item</th><th class="py-1 px-2">Net</th><th class="text-right py-1 px-2">Amt</th></tr></thead>
+          <thead class="bg-emerald-100/70"><tr><th class="py-1 px-2">#</th><th class="text-left py-1 px-2">Item</th><th class="py-1 px-2">Net</th><th class="text-right py-1 px-2">Rate</th><th class="text-right py-1 px-2">Amt</th></tr></thead>
           <tbody>${freeRows}</tbody>
         </table>
-        <button onclick='window.generateSplitBillPDF(${indJson}, "PMJAY_FREE")' class="w-full py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">Download Bill 1 (PM-JAY Free PDF)</button>
+        <button onclick="printIndentDoc(${ind.id}, 'bill', 'PMJAY_FREE')" class="w-full py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">Download Bill 1 (PM-JAY Fund Claim PDF)</button>
       </div>
       <div class="border border-amber-200 rounded-xl p-3 bg-amber-50/40 space-y-2">
         <div class="flex items-center justify-between">
-          <div class="text-xs font-bold text-amber-900">Bill 2: Paid / Non-PMJAY Items</div>
+          <div class="text-xs font-bold text-amber-900">Bill 2: Paid / Non-PMJAY Items (Patient / Regular)</div>
           <span class="text-xs font-bold text-amber-900">₹${paidTotal.toFixed(2)}</span>
         </div>
         <table class="w-full text-xs bg-white rounded border border-amber-200">
           <thead class="bg-amber-100/70"><tr><th class="py-1 px-2">#</th><th class="text-left py-1 px-2">Item</th><th class="py-1 px-2">Net</th><th class="text-right py-1 px-2">Rate</th><th class="text-right py-1 px-2">Amt</th></tr></thead>
           <tbody>${paidRows}</tbody>
         </table>
-        <button onclick='window.generateSplitBillPDF(${indJson}, "PAID")' class="w-full py-1.5 rounded-lg bg-amber-600 text-white text-xs font-bold">Download Bill 2 (Paid Items PDF)</button>
+        <button onclick="printIndentDoc(${ind.id}, 'bill', 'PAID')" class="w-full py-1.5 rounded-lg bg-amber-600 text-white text-xs font-bold">Download Bill 2 (Paid Items PDF)</button>
       </div>
-      <button onclick='window.generateSplitBillPDF(${indJson}, "BOTH")' class="w-full py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Download Combined 2-Bill Final PDF</button>
+      <button onclick="printIndentDoc(${ind.id}, 'bill', 'BOTH')" class="w-full py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Download Combined 2-Bill Final PDF</button>
     </div>
   `);
 };
@@ -1536,6 +1575,43 @@ function renderSupplierPortal() {
     );
   }
 
+  const customPanel = $('#supplier-custom-items-panel');
+  if (customPanel) {
+    const pendingCustom = [];
+    state.indents.filter((i) => i.status !== 'Billed_Closed').forEach((ind) => {
+      (ind.line_items || []).forEach((li) => {
+        if (li.needs_supplier_naming) pendingCustom.push({ ind, li });
+      });
+    });
+    if (pendingCustom.length > 0) {
+      customPanel.classList.remove('hidden');
+      customPanel.innerHTML = `
+        <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 shadow-sm space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold text-amber-950 uppercase tracking-wide">New Custom Items Requested by Residents (${pendingCustom.length})</div>
+              <div class="text-[11px] text-amber-800">Map each generic/common name to your official Market Product Name &amp; Rate (or disapprove as Not Available) before issuing on Challan.</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${pendingCustom.map(({ ind, li }) => `
+              <div class="bg-white border border-amber-200 rounded-xl p-3 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-sm font-bold text-slate-900 truncate">${escapeHtml(li.item_name_snapshot)} <span class="text-xs font-normal text-slate-500">(${li.qty_requested} ${escapeHtml(li.unit_snapshot)})</span></div>
+                  <div class="text-[11px] text-slate-500 truncate">${escapeHtml(ind.patient_name)} (${escapeHtml(ind.uhid)}) • Dr: ${escapeHtml(ind.doctor_name || '')}</div>
+                </div>
+                <button type="button" onclick="openCustomItemReviewModal(${ind.id}, ${li.id})" class="shrink-0 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">Review Item</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    } else {
+      customPanel.classList.add('hidden');
+      customPanel.innerHTML = '';
+    }
+  }
+
   const container = $('#supplier-list');
   if (list.length === 0) {
     container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-400 text-sm">${state.supplierSearch ? 'No matching patients found' : 'No patient folders in this section'}</div>`;
@@ -1543,82 +1619,108 @@ function renderSupplierPortal() {
   }
 
   container.innerHTML = list.map((ind) => {
+    const isPmjay = ind.patient_type === 'PMJAY';
+    const typePill = isPmjay
+      ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">PM-JAY</span>'
+      : '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">Non-PMJAY</span>';
     const hasReturns = Boolean(ind.return_challan_no) || (ind.line_items || []).some((li) => Number(li.qty_returned || 0) > 0);
-    const { pmjayFreeItems, paidItems, paidTotal } = splitBillsForIndent(ind);
-    const indJson = JSON.stringify(ind).replace(/'/g, '&#39;');
-    const isExpanded = ind.status === 'Pending' || state.supplierExpanded.has(ind.id);
+    const { pmjayFreeItems, paidItems, pmjayTotal, paidTotal } = splitBillsForIndent(ind);
+    const isExpanded = ind.status === 'Pending' ? !state.supplierExpanded.has(-ind.id) : state.supplierExpanded.has(ind.id);
     const totalItems = (ind.line_items || []).length;
+    const isAddonPending = ind.status === 'Pending' && Boolean(ind.challan_no);
+    const allChallans = Array.from(new Set([ind.challan_no, ...(ind.line_items || []).map((li) => li.challan_no)].filter(Boolean)));
 
     return `
     <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
-      <div class="flex flex-wrap items-start justify-between gap-2 ${isExpanded ? 'border-b border-slate-100 pb-2.5' : ''}">
-        <div class="space-y-1">
+      <div onclick="toggleSupplierCard(${ind.status === 'Pending' ? -ind.id : ind.id})" class="cursor-pointer select-none flex flex-wrap items-start justify-between gap-2 ${isExpanded ? 'border-b border-slate-100 pb-2.5' : ''}">
+        <div class="space-y-1 flex-1 min-w-[220px]">
           <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-slate-400 text-xs font-bold">${isExpanded ? '▾' : '▸'}</span>
             <span class="font-bold text-slate-900">${ind.patient_name} (${ind.uhid})</span>
+            ${typePill}
             ${supplierPatientTag(ind)}
             ${statusBadge(ind.status)}
           </div>
-          <div class="text-xs text-slate-500">${ind.indent_code} • ${ind.ward_ot} • ${ind.patient_type === 'PMJAY' ? 'PM-JAY' : 'Non-PMJAY'} • <span class="font-semibold text-teal-800">Resident: ${ind.doctor_name || ''}</span> • ${totalItems} item(s)</div>
+          <div class="text-xs text-slate-500">${ind.indent_code} • ${ind.ward_ot} • <span class="font-semibold text-teal-800">Resident: ${ind.doctor_name || ''}</span> • ${totalItems} item(s)${allChallans.length ? ` • Challan: <span class="font-semibold text-sky-700">${allChallans.join(', ')}</span>` : ''}</div>
           ${renderTimestampsStrip(ind)}
         </div>
-        <div class="flex flex-wrap items-center gap-1.5">
-          <button onclick="viewPrescription(${ind.id})" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-semibold">View Rx</button>
-          ${ind.challan_no ? `<button onclick="viewChallanAndReturns(${ind.id})" class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-900 text-xs font-semibold">View Challan</button>` : ''}
-          ${hasReturns ? `<button onclick="viewReturnChallan(${ind.id})" class="px-2.5 py-1 rounded-lg bg-purple-100 text-purple-900 text-xs font-semibold">Return Challan</button>` : ''}
-          ${ind.status !== 'Pending' ? `<button type="button" onclick="toggleSupplierCard(${ind.id})" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold">${isExpanded ? 'Hide Items' : `Show Items (${totalItems})`}</button>` : ''}
+        <div class="flex flex-wrap items-center gap-1.5" onclick="event.stopPropagation()">
+          <button onclick="viewPrescription(${ind.id})" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold">View Rx</button>
+          ${ind.challan_no ? `<button onclick="viewChallanAndReturns(${ind.id})" class="px-2.5 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-900 text-xs font-semibold">View Challan</button>` : ''}
+          ${hasReturns ? `<button onclick="viewReturnChallan(${ind.id})" class="px-2.5 py-1 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-900 text-xs font-semibold">Return Challan</button>` : ''}
         </div>
       </div>
 
       ${isExpanded ? `
       <div class="space-y-2">
-        ${ind.line_items.map((li) => `
+        ${ind.line_items.map((li) => {
+          const isUnissuedItem = ind.status === 'Pending' && (!li.challan_no && Number(li.qty_issued || 0) === 0 || !isAddonPending);
+          return `
           <div class="flex flex-col gap-2 border ${li.needs_supplier_naming ? 'border-amber-300 bg-amber-50/60' : 'border-slate-100 bg-slate-50/50'} rounded-xl p-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="min-w-[180px] flex-1">
                 <div class="text-sm font-semibold text-slate-900">
                   ${li.item_name_snapshot} <span class="text-xs font-normal text-slate-400">(${li.unit_snapshot})</span>
                   ${li.is_addon ? '<span class="ml-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-teal-100 text-teal-800">Add-on</span>' : ''}
+                  ${li.challan_no ? `<span class="ml-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-100 text-sky-800">${li.challan_no}</span>` : ''}
                   ${li.needs_supplier_naming ? '<span class="ml-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-200 text-amber-950">New Item — Set Trade Name</span>' : ''}
                 </div>
                 <div class="text-xs text-slate-500">Req: <strong>${li.qty_requested}</strong> • Issued: <strong>${li.qty_issued}</strong> • Ret: <strong>${li.qty_returned}</strong> • Net: <strong>${li.net_used}</strong>${li.created_at ? ` • <span class="text-[10px] text-slate-400">${formatDateTime(li.created_at)}</span>` : ''}</div>
               </div>
-              ${ind.status === 'Pending' ? `
+              ${isUnissuedItem ? `
                 <div class="flex flex-wrap items-center gap-2">
                   <input type="number" min="0" max="${li.qty_requested}" value="${li.qty_issued || li.qty_requested}" data-ind="${ind.id}" data-lid="${li.id}" class="sup-iss-inp w-16 text-center border border-slate-300 rounded-lg py-1 text-sm font-bold bg-white" />
                   <input type="text" placeholder="Remark (e.g. 1 only)" value="${li.supplier_remark || ''}" data-ind="${ind.id}" data-lid="${li.id}" class="sup-rem-inp w-36 border border-slate-300 rounded-lg px-2 py-1 text-xs bg-white" />
                 </div>
               ` : `<span class="text-xs text-slate-600">${li.supplier_remark || ''}</span>`}
             </div>
-            ${ind.status === 'Pending' && li.needs_supplier_naming ? `
-              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-1 border-t border-amber-200">
-                <input type="text" value="${li.item_name_snapshot}" placeholder="Official Trade Name *" data-ind="${ind.id}" data-lid="${li.id}" class="sup-tn-name sm:col-span-2 rounded-lg border border-amber-300 px-2.5 py-1.5 text-xs bg-white font-semibold" />
-                <input type="text" value="${li.unit_snapshot}" placeholder="Unit" data-ind="${ind.id}" data-lid="${li.id}" class="sup-tn-unit rounded-lg border border-amber-300 px-2.5 py-1.5 text-xs bg-white" />
-                <input type="number" step="0.01" value="${li.rate_snapshot ?? ''}" placeholder="Pt. Rate (₹)" data-ind="${ind.id}" data-lid="${li.id}" class="sup-tn-rate rounded-lg border border-amber-300 px-2.5 py-1.5 text-xs bg-white" />
+            ${isUnissuedItem && li.needs_supplier_naming ? `
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-amber-200">
+                <span class="text-[11px] font-semibold text-amber-900">Generic/common name requested — map Market Product Name or Disapprove before Challan:</span>
+                <button type="button" onclick="openCustomItemReviewModal(${ind.id}, ${li.id})" class="px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">Set Market Name / Approve or Disapprove</button>
               </div>
             ` : ''}
           </div>
-        `).join('')}
+        `;
+        }).join('')}
       </div>
       ` : ''}
 
       ${ind.status === 'Pending' ? `
-        <button onclick="supplierIssue(${ind.id})" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-sky-600 text-white text-sm font-bold">Issue &amp; Generate Delivery Challan</button>
+        <button onclick="supplierIssue(${ind.id})" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold">${isAddonPending ? 'Issue Add-on as Separate Challan' : 'Issue &amp; Generate Delivery Challan'}</button>
+      ` : ''}
+
+      ${ind.status === 'Issued' ? `
+        <div class="bg-sky-50 border border-sky-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs text-sky-950">
+            <strong>Challan Issued:</strong> ${allChallans.join(', ')}. Approve &amp; add to cumulative bill (returns, if any, will be omitted).
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="printIndentDoc(${ind.id}, 'challan')" class="px-3 py-1.5 rounded-xl bg-white border border-sky-300 text-sky-900 text-xs font-bold">Print Challan</button>
+            <button onclick="supplierAddToBill(${ind.id})" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Approve &amp; Add to Bill</button>
+          </div>
+        </div>
       ` : ''}
 
       ${ind.status === 'Return_Pending' ? `
-        <button onclick="supplierConfirmReturn(${ind.id})" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-purple-600 text-white text-sm font-bold">Confirm Returned Stock Received</button>
+        <div class="bg-purple-50 border border-purple-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs text-purple-950">Returned stock logged (${ind.return_challan_no || 'Return Challan'}). Confirm receipt to omit returns from cumulative bill.</div>
+          <button onclick="supplierConfirmReturn(${ind.id})" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold">Confirm Return &amp; Add to Bill</button>
+        </div>
       ` : ''}
 
       ${ind.status === 'Ready_To_Bill' ? `
         <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="text-xs text-emerald-900">
-              <strong>Net Summary Ready:</strong> Bill 1 (PM-JAY Free): <strong>${pmjayFreeItems.length} items (₹0.00)</strong> • Bill 2 (Paid): <strong>${paidItems.length} items (₹${paidTotal.toFixed(2)})</strong>
+              <strong>Cumulative Net Summary Ready:</strong>
+              Bill 1 (PM-JAY Fund): <strong>${pmjayFreeItems.length} items (₹${pmjayTotal.toFixed(2)})</strong> •
+              Bill 2 (Paid / Non-PMJAY): <strong>${paidItems.length} items (₹${paidTotal.toFixed(2)})</strong>
             </div>
             <div class="flex flex-wrap gap-2">
               <button onclick="viewFinalBills(${ind.id})" class="px-3 py-2 rounded-xl bg-white border border-emerald-300 text-emerald-900 text-xs font-bold">Preview 2 Bills</button>
-              <button onclick='window.generateChallanPDF(${indJson})' class="px-3 py-2 rounded-xl bg-white border border-emerald-300 text-emerald-900 text-xs font-bold">Print Net Challan</button>
-              <button onclick="supplierCloseFolder(${ind.id})" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Confirm Final Bill &amp; Send to Admin</button>
+              <button onclick="printIndentDoc(${ind.id}, 'challan')" class="px-3 py-2 rounded-xl bg-white border border-emerald-300 text-emerald-900 text-xs font-bold">Print Net Challan</button>
+              <button onclick="supplierCloseFolder(${ind.id})" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Confirm Final Bill &amp; Send to Admin</button>
             </div>
           </div>
         </div>
@@ -1626,7 +1728,7 @@ function renderSupplierPortal() {
 
       ${ind.status === 'Billed_Closed' ? `
         <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
-          <div class="text-xs text-indigo-950">Final 2 Bills sent to PM-JAY Admin • Bill 1 Free (${pmjayFreeItems.length} items) • Bill 2 Paid (${paidItems.length} items, ₹${paidTotal.toFixed(2)})</div>
+          <div class="text-xs text-indigo-950">Final 2 Bills sent to PM-JAY Admin • Bill 1 PM-JAY (${pmjayFreeItems.length} items, ₹${pmjayTotal.toFixed(2)}) • Bill 2 Paid (${paidItems.length} items, ₹${paidTotal.toFixed(2)})</div>
           <button onclick="viewFinalBills(${ind.id})" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">View / Print 2 Bills</button>
         </div>
       ` : ''}
@@ -1635,41 +1737,163 @@ function renderSupplierPortal() {
   }).join('');
 }
 
+window.openCustomItemReviewModal = function openCustomItemReviewModal(indentId, lineItemId) {
+  const ind = state.indents.find((i) => i.id === indentId);
+  if (!ind) return;
+  const li = (ind.line_items || []).find((x) => x.id === lineItemId);
+  if (!li) return;
+  openModal('New Custom Item — Supplier Review', `
+    <div class="space-y-3">
+      <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs space-y-1">
+        <div class="font-bold text-amber-950">Resident's Generic / Common Name:</div>
+        <div class="text-sm font-bold text-slate-900">${escapeHtml(li.item_name_snapshot)} (${li.qty_requested} ${escapeHtml(li.unit_snapshot)})</div>
+        <div class="text-slate-600">Patient: ${escapeHtml(ind.patient_name)} (${escapeHtml(ind.uhid)}) • Resident: ${escapeHtml(ind.doctor_name || '')}</div>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Official Market / Brand Product Name (for Master List &amp; Challan) *</label>
+        <input id="ci-market-name" type="text" value="${escapeHtml(li.item_name_snapshot)}" placeholder="Enter exact marketed product name" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold" />
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
+          <select id="ci-cat" class="w-full rounded-xl border border-slate-300 px-2 py-2 text-xs bg-white">
+            <option value="Surgical">Surgical</option>
+            <option value="Suture">Suture</option>
+            <option value="Medication">Medication</option>
+            <option value="Implant">Implant</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Unit</label>
+          <input id="ci-unit" type="text" value="${escapeHtml(li.unit_snapshot || 'Pc')}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Rate / Cost (₹) *</label>
+          <input id="ci-rate" type="number" step="0.01" min="0" value="${li.rate_snapshot ?? ''}" placeholder="0.00" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">MRP (₹)</label>
+          <input id="ci-mrp" type="number" step="0.01" min="0" value="" placeholder="Optional" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+      </div>
+      <label class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+        <input id="ci-mou" type="checkbox" ${li.is_mou_covered ? 'checked' : ''} /> PM-JAY MOU Covered (Free to PM-JAY Patient; Claimed from PM-JAY Funds)
+      </label>
+      <div class="border-t border-slate-200 pt-3 space-y-2">
+        <button id="btn-ci-approve" type="button" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">Approve &amp; Save Market Name to Master List</button>
+        <div class="flex gap-2">
+          <input id="ci-disapprove-reason" type="text" value="Not available with supplier" placeholder="Reason if unavailable" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+          <button id="btn-ci-disapprove" type="button" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs">Disapprove (Not Available)</button>
+        </div>
+      </div>
+    </div>
+  `);
+
+  $('#btn-ci-approve').addEventListener('click', async () => {
+    try {
+      const item_name = capitalizeFirst($('#ci-market-name').value);
+      const unit = capitalizeFirst($('#ci-unit').value || 'Pc');
+      const category = $('#ci-cat').value || 'Surgical';
+      const approx_rate = $('#ci-rate').value;
+      const mrp = $('#ci-mrp').value;
+      if (!item_name) return showToast('Enter Official Market Product Name', true);
+      if (approx_rate === '') return showToast('Enter Rate / Cost (₹)', true);
+      await api(`/api/indents/${indentId}/review-custom-item`, {
+        method: 'POST',
+        body: JSON.stringify({
+          line_item_id: lineItemId,
+          action: 'approve',
+          item_name,
+          category,
+          unit,
+          approx_rate: Number(approx_rate),
+          mrp: mrp !== '' ? Number(mrp) : null,
+          is_mou_covered: $('#ci-mou').checked,
+        }),
+      });
+      closeModal();
+      await bootstrap();
+      showToast(`Saved "${item_name}" to Master List & updated Challan item`);
+    } catch (e) {
+      showToast(e.message, true);
+    }
+  });
+
+  $('#btn-ci-disapprove').addEventListener('click', async () => {
+    try {
+      const reason = $('#ci-disapprove-reason').value.trim() || 'Not available with supplier';
+      await api(`/api/indents/${indentId}/review-custom-item`, {
+        method: 'POST',
+        body: JSON.stringify({
+          line_item_id: lineItemId,
+          action: 'disapprove',
+          reason,
+        }),
+      });
+      closeModal();
+      await loadIndents();
+      showToast('Marked item as Not Available on Challan');
+    } catch (e) {
+      showToast(e.message, true);
+    }
+  });
+};
+
 window.supplierIssue = async function supplierIssue(indentId) {
+  const ind = state.indents.find((i) => i.id === indentId);
+  const unreviewed = (ind?.line_items || []).find((li) => li.needs_supplier_naming);
+  if (unreviewed) {
+    showToast('Please review & map the Market Product Name (or Disapprove) first', true);
+    window.openCustomItemReviewModal(indentId, unreviewed.id);
+    return;
+  }
   const issued_qtys = {};
   const remarks = {};
-  const trade_names = {};
   $$(`.sup-iss-inp[data-ind="${indentId}"]`).forEach((inp) => { issued_qtys[inp.dataset.lid] = Number(inp.value) || 0; });
   $$(`.sup-rem-inp[data-ind="${indentId}"]`).forEach((inp) => { remarks[inp.dataset.lid] = inp.value.trim(); });
-  $$(`.sup-tn-name[data-ind="${indentId}"]`).forEach((inp) => {
-    const lid = inp.dataset.lid;
-    trade_names[lid] = {
-      item_name: capitalizeFirst(inp.value),
-      unit: capitalizeFirst($(`.sup-tn-unit[data-ind="${indentId}"][data-lid="${lid}"]`)?.value || 'Pc'),
-      approx_rate: $(`.sup-tn-rate[data-ind="${indentId}"][data-lid="${lid}"]`)?.value || '',
-    };
-  });
-  const res = await api(`/api/indents/${indentId}/issue`, {
-    method: 'POST',
-    body: JSON.stringify({ issued_qtys, remarks, trade_names }),
-  });
-  await bootstrap();
-  showToast(`Issued via Challan ${res.indent.challan_no}`);
+  try {
+    const res = await api(`/api/indents/${indentId}/issue`, {
+      method: 'POST',
+      body: JSON.stringify({ issued_qtys, remarks }),
+    });
+    await loadIndents();
+    showToast(`Issued via Challan ${res.issued_challan_no || res.indent.challan_no}`);
+  } catch (e) {
+    showToast(e.message, true);
+  }
+};
+
+window.supplierAddToBill = async function supplierAddToBill(indentId) {
+  try {
+    await api(`/api/indents/${indentId}/add-to-bill`, { method: 'POST', body: '{}' });
+    await loadIndents();
+    showToast('Approved & added to cumulative bill');
+  } catch (e) {
+    showToast(e.message, true);
+  }
 };
 
 window.supplierConfirmReturn = async function supplierConfirmReturn(indentId) {
-  await api(`/api/indents/${indentId}/confirm-return`, { method: 'POST', body: '{}' });
-  await loadIndents();
-  showToast('Returns confirmed');
+  try {
+    await api(`/api/indents/${indentId}/confirm-return`, { method: 'POST', body: '{}' });
+    await loadIndents();
+    showToast('Returns confirmed & omitted from bill');
+  } catch (e) {
+    showToast(e.message, true);
+  }
 };
 
 window.supplierCloseFolder = async function supplierCloseFolder(indentId) {
-  await api(`/api/indents/${indentId}/close-bill`, {
-    method: 'POST',
-    body: JSON.stringify({ supplier_note: 'Net consumed summary handed to supplier GST billing' }),
-  });
-  await loadIndents();
-  showToast('Folder closed');
+  try {
+    await api(`/api/indents/${indentId}/close-bill`, {
+      method: 'POST',
+      body: JSON.stringify({ supplier_note: 'Net consumed summary handed to supplier GST billing' }),
+    });
+    await loadIndents();
+    showToast('Folder closed');
+  } catch (e) {
+    showToast(e.message, true);
+  }
 };
 
 // ==================== PM-JAY ADMIN PORTAL ====================
@@ -1700,16 +1924,19 @@ function renderPmjayAdminPortal() {
   $('#pa-cnt-ret').textContent = returnChallans.length;
   $('#pa-cnt-net').textContent = netReady.length;
 
+  let totalPmjayBillsAmt = 0;
   let totalPaidBillsAmt = 0;
   finalBills.forEach((ind) => {
-    totalPaidBillsAmt += splitBillsForIndent(ind).paidTotal;
+    const s = splitBillsForIndent(ind);
+    totalPmjayBillsAmt += s.pmjayTotal;
+    totalPaidBillsAmt += s.paidTotal;
   });
 
   kpiEl.innerHTML = [
     ['Final Bills Sent', finalBills.length, 'bg-indigo-50 border-indigo-200'],
-    ['Sent Prescriptions', sentRx.length, 'bg-white border-slate-200'],
-    ['Return Challans', returnChallans.length, 'bg-purple-50 border-purple-200'],
+    ['PM-JAY Fund Claims', `₹${totalPmjayBillsAmt.toFixed(2)}`, 'bg-emerald-50 border-emerald-200'],
     ['Paid Bills Total', `₹${totalPaidBillsAmt.toFixed(2)}`, 'bg-amber-50 border-amber-200'],
+    ['Return Challans', returnChallans.length, 'bg-purple-50 border-purple-200'],
   ].map(([lbl, val, cls]) => `
     <div class="rounded-xl border p-3 ${cls}">
       <div class="text-[11px] font-bold text-slate-500 uppercase">${lbl}</div>
@@ -1733,8 +1960,7 @@ function renderPmjayAdminPortal() {
   listEl.innerHTML = list.map((ind) => {
     const isPmjay = ind.patient_type === 'PMJAY';
     const hasReturns = Boolean(ind.return_challan_no) || (ind.line_items || []).some((li) => Number(li.qty_returned || 0) > 0);
-    const { pmjayFreeItems, paidItems, paidTotal } = splitBillsForIndent(ind);
-    const indJson = JSON.stringify(ind).replace(/'/g, '&#39;');
+    const { pmjayFreeItems, paidItems, pmjayTotal, paidTotal } = splitBillsForIndent(ind);
     const retCount = (ind.line_items || []).reduce((acc, li) => acc + Number(li.qty_returned || 0), 0);
 
     return `
@@ -1764,7 +1990,7 @@ function renderPmjayAdminPortal() {
               Total Units Returned: <strong>${retCount}</strong> •
               Confirmed: <strong>${ind.return_confirmed_at ? formatDateTime(ind.return_confirmed_at) : 'Pending Supplier Confirmation'}</strong>
             </div>
-            <button onclick='window.generateReturnChallanPDF(${indJson})' class="px-3 py-1.5 rounded-lg bg-purple-600 text-white font-bold">Download Return Challan PDF</button>
+            <button onclick="printIndentDoc(${ind.id}, 'return')" class="px-3 py-1.5 rounded-lg bg-purple-600 text-white font-bold">Download Return Challan PDF</button>
           </div>
         ` : ''}
 
@@ -1772,11 +1998,11 @@ function renderPmjayAdminPortal() {
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="border border-emerald-200 rounded-xl p-3 bg-emerald-50/50 space-y-1.5">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-emerald-900">Bill 1: PM-JAY Free Items (MOU)</span>
-                <span class="text-xs font-bold text-emerald-800">₹0.00</span>
+                <span class="text-xs font-bold text-emerald-900">Bill 1: PM-JAY Items (Fund Claim)</span>
+                <span class="text-xs font-bold text-emerald-800">₹${pmjayTotal.toFixed(2)}</span>
               </div>
-              <div class="text-[11px] text-emerald-800">${pmjayFreeItems.length} item(s) net consumed under PM-JAY package</div>
-              <button onclick='window.generateSplitBillPDF(${indJson}, "PMJAY_FREE")' class="w-full py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">Download Bill 1 PDF</button>
+              <div class="text-[11px] text-emerald-800">${pmjayFreeItems.length} item(s) • Patient ₹0.00 (Claimable from PM-JAY Funds)</div>
+              <button onclick="printIndentDoc(${ind.id}, 'bill', 'PMJAY_FREE')" class="w-full py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">Download Bill 1 PDF</button>
             </div>
             <div class="border border-amber-200 rounded-xl p-3 bg-amber-50/50 space-y-1.5">
               <div class="flex items-center justify-between">
@@ -1784,12 +2010,12 @@ function renderPmjayAdminPortal() {
                 <span class="text-xs font-bold text-amber-900">₹${paidTotal.toFixed(2)}</span>
               </div>
               <div class="text-[11px] text-amber-900">${paidItems.length} chargeable item(s) net consumed</div>
-              <button onclick='window.generateSplitBillPDF(${indJson}, "PAID")' class="w-full py-1.5 rounded-lg bg-amber-600 text-white text-xs font-bold">Download Bill 2 PDF</button>
+              <button onclick="printIndentDoc(${ind.id}, 'bill', 'PAID')" class="w-full py-1.5 rounded-lg bg-amber-600 text-white text-xs font-bold">Download Bill 2 PDF</button>
             </div>
           </div>
           <div class="flex flex-wrap justify-end gap-2">
             <button onclick="viewFinalBills(${ind.id})" class="px-3 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs font-bold">Inspect Both Bills</button>
-            <button onclick='window.generateSplitBillPDF(${indJson}, "BOTH")' class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold">Download Combined 2-Bill PDF</button>
+            <button onclick="printIndentDoc(${ind.id}, 'bill', 'BOTH')" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold">Download Combined 2-Bill PDF</button>
           </div>
         ` : ''}
       </div>

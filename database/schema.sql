@@ -66,6 +66,8 @@ CREATE TABLE IF NOT EXISTS patient_indents (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   issued_at TIMESTAMP NULL,
   returned_at TIMESTAMP NULL,
+  return_challan_no VARCHAR(40) NULL,
+  return_confirmed_at TIMESTAMP NULL,
   closed_at TIMESTAMP NULL,
   FOREIGN KEY (created_by_doctor_id) REFERENCES doctors(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -88,6 +90,8 @@ CREATE TABLE IF NOT EXISTS indent_line_items (
   is_addon TINYINT(1) NOT NULL DEFAULT 0,
   needs_supplier_naming TINYINT(1) NOT NULL DEFAULT 0,
   supplier_remark VARCHAR(160) NULL,
+  challan_no VARCHAR(40) NULL,
+  added_to_bill TINYINT(1) NOT NULL DEFAULT 0,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (indent_id) REFERENCES patient_indents(id) ON DELETE CASCADE,
   FOREIGN KEY (item_id) REFERENCES master_items(id),

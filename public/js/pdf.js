@@ -101,7 +101,7 @@ window.generatePrescriptionPDF = async function generatePrescriptionPDF(indent, 
     const statusLabel = mouFree ? 'MOU Free' : 'Chargeable';
     return [
       idx + 1,
-      li.item_name_snapshot + (li.is_addon ? ' (Add-on)' : ''),
+      li.item_name_snapshot + (li.is_addon ? ' (Add-on)' : '') + (li.challan_no && li.challan_no !== indent.challan_no ? ` [${li.challan_no}]` : ''),
       li.unit_snapshot,
       qty,
       statusLabel,
@@ -202,8 +202,9 @@ window.generateChallanPDF = async function generateChallanPDF(indent, opts = {})
   doc.text('Ranchhodrai Medical Store -> Dept. of Oral & Maxillofacial Surgery, GDCH Ahmedabad', 105, 22, { align: 'center' });
   doc.line(14, 26, 196, 26);
 
+  const allChallans = Array.from(new Set([indent.challan_no, ...(indent.line_items || []).map((li) => li.challan_no)].filter(Boolean)));
   doc.setFontSize(9);
-  doc.text(`Challan No: ${indent.challan_no || 'PENDING'}`, 14, 33);
+  doc.text(`Challan No: ${allChallans.length ? allChallans.join(', ') : 'PENDING'}`, 14, 33);
   doc.text(`Indent Ref: ${indent.indent_code}`, 14, 39);
   doc.text(`Patient: ${indent.patient_name} (UHID: ${indent.uhid})`, 14, 45);
   doc.text(`Concerned Resident: ${indent.doctor_name || ''}`, 14, 51);
@@ -215,7 +216,7 @@ window.generateChallanPDF = async function generateChallanPDF(indent, opts = {})
 
   const rows = (indent.line_items || []).map((li, idx) => [
     idx + 1,
-    li.item_name_snapshot + (li.is_addon ? ' (Add-on)' : ''),
+    li.item_name_snapshot + (li.is_addon ? ' (Add-on)' : '') + (li.challan_no && li.challan_no !== indent.challan_no ? ` [${li.challan_no}]` : ''),
     li.unit_snapshot,
     li.qty_requested,
     li.qty_issued,
@@ -284,7 +285,7 @@ window.generateReturnChallanPDF = async function generateReturnChallanPDF(indent
   const retItems = (indent.line_items || []).filter((li) => Number(li.qty_returned || 0) > 0);
   const rows = (retItems.length > 0 ? retItems : (indent.line_items || [])).map((li, idx) => [
     idx + 1,
-    li.item_name_snapshot + (li.is_addon ? ' (Add-on)' : ''),
+    li.item_name_snapshot + (li.is_addon ? ' (Add-on)' : '') + (li.challan_no && li.challan_no !== indent.challan_no ? ` [${li.challan_no}]` : ''),
     li.unit_snapshot,
     li.qty_issued,
     li.qty_returned,
@@ -350,18 +351,18 @@ window.generateSplitBillPDF = async function generateSplitBillPDF(indent, billKi
     let total = 0;
     const rows = items.map((li, idx) => {
       const net = Number(li.net_used || 0);
-      const rate = isFreeBill ? 0 : (li.rate_snapshot != null ? Number(li.rate_snapshot) : 0);
+      const rate = li.rate_snapshot != null ? Number(li.rate_snapshot) : 0;
       const amt = net * rate;
       total += amt;
       return [
         idx + 1,
-        li.item_name_snapshot + (li.is_addon ? ' (Add-on)' : ''),
+        li.item_name_snapshot + (li.is_addon ? ' (Add-on)' : '') + (li.challan_no ? ` [${li.challan_no}]` : ''),
         li.unit_snapshot,
         li.qty_issued,
         li.qty_returned,
         net,
-        isFreeBill ? '0.00' : (li.rate_snapshot != null ? rate.toFixed(2) : '-'),
-        isFreeBill ? '0.00' : amt.toFixed(2),
+        li.rate_snapshot != null ? rate.toFixed(2) : '-',
+        amt.toFixed(2),
       ];
     });
 
@@ -385,25 +386,25 @@ window.generateSplitBillPDF = async function generateSplitBillPDF(indent, billKi
 
     const y = Math.min(doc.lastAutoTable.finalY + 10, 260);
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(10.5);
+    doc.setFontSize(10);
     doc.text(
       isFreeBill
-        ? `BILL 1 TOTAL (PM-JAY MOU FREE ITEMS): Rs. 0.00`
+        ? `BILL 1 TOTAL (PM-JAY FUND CLAIM): Rs. ${total.toFixed(2)}  |  Patient Payable: Rs. 0.00`
         : `BILL 2 TOTAL (PAID / NON-PMJAY ITEMS): Rs. ${total.toFixed(2)}`,
       14,
       y
     );
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8);
-    doc.text('Confirmed by Ranchhodrai Medical Store & Submitted to PM-JAY Admin, GDCH Ahmedabad.', 14, 285);
+    doc.text('Confirmed by Ranchhodrai Medical Store & Submitted to PM-JAY Admin, GDCH Ahmedabad. Returned items omitted.', 14, 285);
   }
 
   if (billKind === 'PMJAY_FREE') {
-    drawBillPage('FINAL BILL 1 — PM-JAY FREE ITEMS (MOU COVERED)', 'GDCH Ahmedabad (OMFS) • Ranchhodrai Medical Store', pmjayFreeItems, true, false);
+    drawBillPage('FINAL BILL 1 — PM-JAY ITEMS (CLAIMABLE FROM PM-JAY FUNDS)', 'GDCH Ahmedabad (OMFS) • Ranchhodrai Medical Store', pmjayFreeItems, true, false);
   } else if (billKind === 'PAID') {
     drawBillPage('FINAL BILL 2 — PAID / NON-PMJAY ITEMS', 'GDCH Ahmedabad (OMFS) • Ranchhodrai Medical Store', paidItems, false, false);
   } else {
-    drawBillPage('FINAL BILL 1 — PM-JAY FREE ITEMS (MOU COVERED)', 'GDCH Ahmedabad (OMFS) • Ranchhodrai Medical Store', pmjayFreeItems, true, false);
+    drawBillPage('FINAL BILL 1 — PM-JAY ITEMS (CLAIMABLE FROM PM-JAY FUNDS)', 'GDCH Ahmedabad (OMFS) • Ranchhodrai Medical Store', pmjayFreeItems, true, false);
     drawBillPage('FINAL BILL 2 — PAID / NON-PMJAY ITEMS', 'GDCH Ahmedabad (OMFS) • Ranchhodrai Medical Store', paidItems, false, true);
   }
 

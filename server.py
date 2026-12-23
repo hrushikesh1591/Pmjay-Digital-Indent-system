@@ -8,7 +8,10 @@ Supports:
 - Role PIN gates (Doctor PIN, Supplier PIN 5678, PM-JAY Admin PIN 9999, Master Admin PIN 1010)
 """
 
+import base64
 import csv
+import hashlib
+import hmac
 import io
 import json
 import mimetypes
@@ -16,7 +19,9 @@ import os
 import re
 import secrets
 import sqlite3
+import time
 from datetime import datetime
+from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -33,6 +38,40 @@ if not IS_POSTGRES:
 SUPPLIER_PIN = os.environ.get("PMJAY_SUPPLIER_PIN", "5678")
 PMJAY_ADMIN_PIN = os.environ.get("PMJAY_ADMIN_PIN", "9999")
 ADMIN_PIN = os.environ.get("MASTER_ADMIN_PIN", "1010")
+SESSION_SECRET = os.environ.get("PMJAY_SESSION_SECRET", "").strip() or secrets.token_hex(32)
+SESSION_TTL_SECONDS = 86400
+
+
+def _b64u_encode(raw: bytes) -> str:
+    return base64.urlsafe_b64encode(raw).rstrip(b"=").decode("ascii")
+
+
+def _b64u_decode(val: str) -> bytes:
+    pad = "=" * (-len(val) % 4)
+    return base64.urlsafe_b64decode(val + pad)
+
+
+def make_session_token(role: str, doctor_id=None) -> str:
+    payload = {"role": role, "doctor_id": doctor_id, "exp": int(time.time()) + SESSION_TTL_SECONDS}
+    body = _b64u_encode(json.dumps(payload, separators=(",", ":")).encode("utf-8"))
+    sig = hmac.new(SESSION_SECRET.encode("utf-8"), body.encode("ascii"), hashlib.sha256).hexdigest()
+    return f"{body}.{sig}"
+
+
+def verify_session_token(token: str):
+    if not token or "." not in token:
+        return None
+    try:
+        body, sig = token.split(".", 1)
+        expected = hmac.new(SESSION_SECRET.encode("utf-8"), body.encode("ascii"), hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(sig, expected):
+            return None
+        payload = json.loads(_b64u_decode(body).decode("utf-8"))
+        if int(payload.get("exp", 0)) < int(time.time()):
+            return None
+        return payload
+    except Exception:
+        return None
 
 
 class DBConn:
@@ -78,6 +117,8 @@ def get_db() -> DBConn:
 
 def ensure_column(conn: DBConn, table: str, col: str, col_def: str):
     if IS_POSTGRES:
+        pg_def = col_def.replace("REAL", "DOUBLE PRECISION")
+        conn.execute(f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS {col} {pg_def}")
         return
     cols = [r["name"] for r in conn.execute(f"PRAGMA table_info({table})").fetchall()]
     if col not in cols:
@@ -167,6 +208,8 @@ def init_db():
                 is_addon INTEGER NOT NULL DEFAULT 0,
                 needs_supplier_naming INTEGER NOT NULL DEFAULT 0,
                 supplier_remark TEXT NULL,
+                challan_no TEXT NULL,
+                added_to_bill INTEGER NOT NULL DEFAULT 0,
                 created_at TEXT NOT NULL DEFAULT TO_CHAR(NOW() AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM-DD HH24:MI:SS')
             )""",
             """CREATE TABLE IF NOT EXISTS audit_logs (
@@ -271,6 +314,8 @@ def init_db():
             is_addon INTEGER NOT NULL DEFAULT 0,
             needs_supplier_naming INTEGER NOT NULL DEFAULT 0,
             supplier_remark TEXT NULL,
+            challan_no TEXT NULL,
+            added_to_bill INTEGER NOT NULL DEFAULT 0,
             created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
             FOREIGN KEY (indent_id) REFERENCES patient_indents(id) ON DELETE CASCADE,
             FOREIGN KEY (item_id) REFERENCES master_items(id),
@@ -305,6 +350,8 @@ def init_db():
     ensure_column(conn, "indent_line_items", "is_mou_covered", "INTEGER NOT NULL DEFAULT 1")
     ensure_column(conn, "indent_line_items", "needs_supplier_naming", "INTEGER NOT NULL DEFAULT 0")
     ensure_column(conn, "indent_line_items", "supplier_remark", "TEXT NULL")
+    ensure_column(conn, "indent_line_items", "challan_no", "TEXT NULL")
+    ensure_column(conn, "indent_line_items", "added_to_bill", "INTEGER NOT NULL DEFAULT 0")
 
     if conn.execute("SELECT COUNT(*) AS c FROM doctors").fetchone()["c"] == 0:
         doctors = json.loads((DATA_DIR / "doctors.json").read_text(encoding="utf-8"))
@@ -355,13 +402,41 @@ def init_db():
     conn.close()
 
 
+def sync_item_to_master_json(item_row: dict):
+    """Persist supplier-approved market item into data/master_items.json as well as DB."""
+    master_file = DATA_DIR / "master_items.json"
+    if not master_file.exists():
+        return
+    try:
+        items = json.loads(master_file.read_text(encoding="utf-8"))
+        entry = {
+            "id": int(item_row["id"]),
+            "item_name": item_row["item_name"],
+            "category": item_row.get("category") or "Surgical",
+            "unit": item_row.get("unit") or "Pc",
+            "mrp": float(item_row["mrp"]) if item_row.get("mrp") is not None else None,
+            "approx_rate": float(item_row["approx_rate"]) if item_row.get("approx_rate") is not None else None,
+            "is_returnable": bool(item_row.get("is_returnable", 1)),
+            "is_mou_covered": bool(item_row.get("is_mou_covered", 0)),
+            "source": item_row.get("source") or "Supplier Verified",
+        }
+        idx = next((i for i, x in enumerate(items) if int(x.get("id", -1)) == entry["id"]), None)
+        if idx is not None:
+            items[idx] = entry
+        else:
+            items.append(entry)
+        master_file.write_text(json.dumps(items, indent=2, ensure_ascii=False), encoding="utf-8")
+    except Exception:
+        pass
+
+
 def calc_patient_charge_rate(patient_type: str, is_mou_covered: int, approx_rate):
     if patient_type == "PMJAY" and int(is_mou_covered) == 1:
         return 0.0
     return approx_rate
 
 
-def fetch_indent_full(conn: sqlite3.Connection, indent_id: int):
+def fetch_indent_full(conn: DBConn, indent_id: int):
     row = conn.execute(
         """SELECT pi.*, d.name AS doctor_name, d.designation AS doctor_designation,
                   d.reg_no AS doctor_reg_no, d.signature_with_bg, d.signature_no_bg
@@ -396,7 +471,7 @@ def fetch_indent_full(conn: sqlite3.Connection, indent_id: int):
     return indent
 
 
-def add_audit(conn: sqlite3.Connection, indent_id: int, role: str, name: str, action: str, details: str = ""):
+def add_audit(conn: DBConn, indent_id: int, role: str, name: str, action: str, details: str = ""):
     conn.execute(
         "INSERT INTO audit_logs (indent_id, actor_role, actor_name, action, details) VALUES (?, ?, ?, ?, ?)",
         (indent_id, role, name, action, details),
@@ -407,14 +482,40 @@ class IndentHandler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         pass
 
-    def _send_json(self, data, code=200):
+    def _send_json(self, data, code=200, set_cookie=None):
         body = json.dumps(data, ensure_ascii=False).encode("utf-8")
         self.send_response(code)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Access-Control-Allow-Origin", "*")
+        if set_cookie is not None:
+            self.send_header("Set-Cookie", set_cookie)
         self.end_headers()
         self.wfile.write(body)
+
+    def _get_session(self):
+        raw_cookie = self.headers.get("Cookie", "")
+        if raw_cookie:
+            c = SimpleCookie()
+            c.load(raw_cookie)
+            if "pmjay_session" in c:
+                sess = verify_session_token(c["pmjay_session"].value)
+                if sess:
+                    return sess
+        auth = self.headers.get("Authorization", "")
+        if auth.startswith("Bearer "):
+            return verify_session_token(auth[7:].strip())
+        return None
+
+    def _require_roles(self, allowed_roles):
+        sess = self._get_session()
+        if not sess:
+            self._send_json({"error": "Authentication required. Please sign in or unlock your portal PIN."}, 401)
+            return None
+        role = sess.get("role")
+        if role != "admin" and role not in allowed_roles:
+            self._send_json({"error": "Insufficient permissions for this action."}, 403)
+            return None
+        return sess
 
     def _read_json(self):
         length = int(self.headers.get("Content-Length", "0"))
@@ -425,9 +526,8 @@ class IndentHandler(BaseHTTPRequestHandler):
 
     def do_OPTIONS(self):
         self.send_response(204)
-        self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
         self.end_headers()
 
     def do_GET(self):
@@ -469,6 +569,8 @@ class IndentHandler(BaseHTTPRequestHandler):
             return self._send_json({"indent": ind})
 
         if path == "/api/export/csv":
+            if not self._require_roles(("doctor", "supplier", "pmjay-admin")):
+                return
             conn = get_db()
             month = (qs.get("month") or [""])[0].strip()
             where = "WHERE pi.indent_month = ?" if month else ""
@@ -538,10 +640,18 @@ class IndentHandler(BaseHTTPRequestHandler):
                     return self._send_json({"ok": False, "error": "Invalid Resident PIN"}, 401)
                 d = dict(doc)
                 d.pop("pin", None)
-                return self._send_json({"ok": True, "doctor": d})
+                role = "admin" if pin == ADMIN_PIN else "doctor"
+                tok = make_session_token(role, d["id"])
+                cookie = f"pmjay_session={tok}; Path=/; HttpOnly; SameSite=Lax; Max-Age={SESSION_TTL_SECONDS}"
+                return self._send_json({"ok": True, "doctor": d}, set_cookie=cookie)
 
             if path == "/api/auth/change-pin":
+                sess = self._require_roles(("doctor",))
+                if not sess:
+                    return
                 doc_id = int(data.get("doctor_id", 0))
+                if sess.get("role") != "admin" and sess.get("doctor_id") != doc_id:
+                    return self._send_json({"ok": False, "error": "Cannot change another doctor's PIN"}, 403)
                 old_pin = str(data.get("old_pin", "")).strip()
                 new_pin = str(data.get("new_pin", "")).strip()
                 if len(new_pin) < 4 or not new_pin.isdigit():
@@ -556,15 +666,25 @@ class IndentHandler(BaseHTTPRequestHandler):
             if path == "/api/auth/verify-role":
                 role = str(data.get("role", "")).lower()
                 pin = str(data.get("pin", "")).strip()
+                granted_role = None
                 if role == "admin" and pin == ADMIN_PIN:
-                    return self._send_json({"ok": True, "role": "admin"})
-                if role == "pmjay-admin" and pin in (PMJAY_ADMIN_PIN, ADMIN_PIN):
-                    return self._send_json({"ok": True, "role": "pmjay-admin"})
-                if role == "supplier" and pin in (SUPPLIER_PIN, ADMIN_PIN):
-                    return self._send_json({"ok": True, "role": "supplier"})
+                    granted_role = "admin"
+                elif role == "pmjay-admin" and pin in (PMJAY_ADMIN_PIN, ADMIN_PIN):
+                    granted_role = "pmjay-admin" if pin == PMJAY_ADMIN_PIN else "admin"
+                elif role == "supplier" and pin in (SUPPLIER_PIN, ADMIN_PIN):
+                    granted_role = "supplier" if pin == SUPPLIER_PIN else "admin"
+                if granted_role:
+                    tok = make_session_token(granted_role)
+                    cookie = f"pmjay_session={tok}; Path=/; HttpOnly; SameSite=Lax; Max-Age={SESSION_TTL_SECONDS}"
+                    return self._send_json({"ok": True, "role": role}, set_cookie=cookie)
                 return self._send_json({"ok": False, "error": "Invalid PIN"}, 401)
 
+            if path == "/api/auth/logout":
+                return self._send_json({"ok": True}, set_cookie="pmjay_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0")
+
             if path == "/api/items":
+                if not self._require_roles(("doctor", "supplier")):
+                    return
                 name = str(data.get("item_name", "")).strip()
                 if not name:
                     return self._send_json({"error": "item_name is required"}, 400)
@@ -584,6 +704,8 @@ class IndentHandler(BaseHTTPRequestHandler):
                 return self._send_json({"item": row}, 201)
 
             if path == "/api/indents":
+                if not self._require_roles(("doctor",)):
+                    return
                 doc_id = int(data.get("doctor_id", 0))
                 uhid = str(data.get("uhid", "")).strip()
                 pname = str(data.get("patient_name", "")).strip()
@@ -633,13 +755,63 @@ class IndentHandler(BaseHTTPRequestHandler):
                 conn.commit()
                 return self._send_json({"indent": fetch_indent_full(conn, indent_id)}, 201)
 
-            m = re.match(r"^/api/indents/(\d+)/(addon|issue|return|confirm-return|close-bill)$", path)
+            m = re.match(r"^/api/indents/(\d+)/(addon|issue|return|confirm-return|add-to-bill|close-bill|review-custom-item)$", path)
             if m:
                 indent_id = int(m.group(1))
                 action = m.group(2)
+                doctor_actions = ("addon", "return")
+                supplier_actions = ("issue", "confirm-return", "add-to-bill", "close-bill", "review-custom-item")
+                if action in doctor_actions and not self._require_roles(("doctor",)):
+                    return
+                if action in supplier_actions and not self._require_roles(("supplier",)):
+                    return
                 indent = fetch_indent_full(conn, indent_id)
                 if not indent:
                     return self._send_json({"error": "Indent not found"}, 404)
+                if indent["status"] == "Billed_Closed":
+                    return self._send_json({"error": "Indent folder is already Billed & Closed"}, 400)
+
+                if action == "review-custom-item":
+                    lid = int(data.get("line_item_id", 0))
+                    review_act = str(data.get("action", "")).lower()
+                    li = next((x for x in indent["line_items"] if int(x["id"]) == lid), None)
+                    if not li:
+                        return self._send_json({"error": "Line item not found"}, 404)
+                    if review_act == "approve":
+                        official_name = str(data.get("item_name", "")).strip()
+                        if not official_name:
+                            return self._send_json({"error": "Official Market Product Name is required"}, 400)
+                        if data.get("approx_rate") in (None, ""):
+                            return self._send_json({"error": "Rate is required when approving a custom item"}, 400)
+                        official_rate = float(data["approx_rate"])
+                        official_mrp = float(data["mrp"]) if data.get("mrp") not in (None, "") else official_rate
+                        official_unit = str(data.get("unit", "")).strip() or li["unit_snapshot"]
+                        official_cat = str(data.get("category", "")).strip() or "Surgical"
+                        mou = 1 if data.get("is_mou_covered", li["is_mou_covered"]) else 0
+                        p_rate = calc_patient_charge_rate(indent["patient_type"], mou, official_rate)
+                        conn.execute(
+                            "UPDATE master_items SET item_name = ?, category = ?, unit = ?, mrp = ?, approx_rate = ?, is_mou_covered = ?, is_active = 1, source = 'Supplier Verified' WHERE id = ?",
+                            (official_name, official_cat, official_unit, official_mrp, official_rate, mou, li["item_id"]),
+                        )
+                        conn.execute(
+                            "UPDATE indent_line_items SET item_name_snapshot = ?, unit_snapshot = ?, rate_snapshot = ?, is_mou_covered = ?, patient_charge_rate = ?, needs_supplier_naming = 0 WHERE id = ?",
+                            (official_name, official_unit, official_rate, mou, p_rate, lid),
+                        )
+                        approved_row = dict(conn.execute("SELECT * FROM master_items WHERE id = ?", (li["item_id"],)).fetchone())
+                        sync_item_to_master_json(approved_row)
+                        add_audit(conn, indent_id, "Supplier", "Ranchhodrai Medical Store", "CUSTOM_ITEM_APPROVED", f"Mapped '{li['item_name_snapshot']}' -> '{official_name}' (Rs. {official_rate:.2f}) & added to Master List")
+                    elif review_act == "disapprove":
+                        reason = str(data.get("reason", "")).strip() or "Not available with supplier"
+                        ch_no = li.get("challan_no") or indent.get("challan_no")
+                        conn.execute(
+                            "UPDATE indent_line_items SET qty_issued = 0, net_used = 0, needs_supplier_naming = 0, supplier_remark = ?, challan_no = COALESCE(challan_no, ?) WHERE id = ?",
+                            (reason, ch_no, lid),
+                        )
+                        add_audit(conn, indent_id, "Supplier", "Ranchhodrai Medical Store", "CUSTOM_ITEM_DISAPPROVED", f"Disapproved '{li['item_name_snapshot']}': {reason}")
+                    else:
+                        return self._send_json({"error": "Invalid review action"}, 400)
+                    conn.commit()
+                    return self._send_json({"indent": fetch_indent_full(conn, indent_id)})
 
                 if action == "addon":
                     doc_id = int(data.get("doctor_id", indent["created_by_doctor_id"]))
@@ -667,8 +839,15 @@ class IndentHandler(BaseHTTPRequestHandler):
                     issued_map = data.get("issued_qtys", {})
                     remarks_map = data.get("remarks", {})
                     trade_names = data.get("trade_names", {})
-                    challan_no = indent.get("challan_no") or f"CH-{datetime.now().strftime('%Y%m%d')}-{secrets.token_hex(2).upper()}"
-                    for li in indent["line_items"]:
+                    existing_primary = indent.get("challan_no")
+                    new_challan = f"CH-{datetime.now().strftime('%Y%m%d')}-{secrets.token_hex(2).upper()}"
+                    primary_challan = existing_primary or new_challan
+                    unissued_items = [li for li in indent["line_items"] if not li.get("challan_no") and int(li.get("qty_issued") or 0) == 0]
+                    is_addon_issue = bool(existing_primary)
+                    target_items = unissued_items if is_addon_issue else indent["line_items"]
+                    issue_challan_no = new_challan if (is_addon_issue and unissued_items) else primary_challan
+
+                    for li in target_items:
                         lid = str(li["id"])
                         q_iss = max(0, int(issued_map.get(lid, li["qty_requested"])))
                         rem = str(remarks_map.get(lid, "")).strip()
@@ -692,14 +871,20 @@ class IndentHandler(BaseHTTPRequestHandler):
                                 (official_name, official_unit, official_rate, p_rate, li["id"]),
                             )
 
-                        conn.execute("UPDATE indent_line_items SET qty_issued = ?, net_used = ?, supplier_remark = ? WHERE id = ?", (q_iss, net, rem, li["id"]))
+                        conn.execute(
+                            "UPDATE indent_line_items SET qty_issued = ?, net_used = ?, supplier_remark = ?, challan_no = ? WHERE id = ?",
+                            (q_iss, net, rem, issue_challan_no, li["id"]),
+                        )
+                    has_unconfirmed_returns = any(int(li.get("qty_returned") or 0) > 0 for li in indent["line_items"]) and not indent.get("return_confirmed_at")
+                    next_status = "Return_Pending" if has_unconfirmed_returns else "Issued"
                     conn.execute(
-                        "UPDATE patient_indents SET status = 'Issued', challan_no = ?, issued_at = datetime('now', 'localtime') WHERE id = ?",
-                        (challan_no, indent_id),
+                        "UPDATE patient_indents SET status = ?, challan_no = ?, issued_at = datetime('now', 'localtime') WHERE id = ?",
+                        (next_status, primary_challan, indent_id),
                     )
-                    add_audit(conn, indent_id, "Supplier", "Ranchhodrai Medical Store", "CHALLAN_ISSUED", f"Issued via Challan {challan_no}")
+                    audit_msg = f"Issued add-on via separate Challan {issue_challan_no}" if (existing_primary and unissued_items) else f"Issued via Challan {issue_challan_no}"
+                    add_audit(conn, indent_id, "Supplier", "Ranchhodrai Medical Store", "CHALLAN_ISSUED", audit_msg)
                     conn.commit()
-                    return self._send_json({"indent": fetch_indent_full(conn, indent_id)})
+                    return self._send_json({"indent": fetch_indent_full(conn, indent_id), "issued_challan_no": issue_challan_no})
 
                 if action == "return":
                     ret_map = data.get("returned_qtys", {})
@@ -710,11 +895,15 @@ class IndentHandler(BaseHTTPRequestHandler):
                         q_iss = int(li["qty_issued"])
                         if q_iss == 0 and int(li["qty_requested"]) > 0 and not (li.get("supplier_remark") or "").strip():
                             has_unissued_addon = True
-                        q_ret = max(0, min(q_iss, int(ret_map.get(str(li["id"]), 0))))
+                        lid_str = str(li["id"])
+                        if lid_str in ret_map:
+                            q_ret = max(0, min(q_iss, int(ret_map[lid_str])))
+                            net = max(0, q_iss - q_ret)
+                            conn.execute("UPDATE indent_line_items SET qty_returned = ?, net_used = ? WHERE id = ?", (q_ret, net, li["id"]))
+                        else:
+                            q_ret = int(li["qty_returned"] or 0)
                         if q_ret > 0:
                             has_ret = True
-                        net = max(0, q_iss - q_ret)
-                        conn.execute("UPDATE indent_line_items SET qty_returned = ?, net_used = ? WHERE id = ?", (q_ret, net, li["id"]))
                     ret_challan_no = indent.get("return_challan_no")
                     if has_ret and not ret_challan_no:
                         ret_challan_no = f"RET-{datetime.now().strftime('%Y%m%d')}-{secrets.token_hex(2).upper()}"
@@ -731,13 +920,55 @@ class IndentHandler(BaseHTTPRequestHandler):
                     return self._send_json({"indent": fetch_indent_full(conn, indent_id)})
 
                 if action == "confirm-return":
+                    for li in indent["line_items"]:
+                        net = max(0, int(li["qty_issued"]) - int(li["qty_returned"]))
+                        conn.execute(
+                            "UPDATE indent_line_items SET net_used = ?, added_to_bill = CASE WHEN qty_issued > 0 THEN 1 ELSE added_to_bill END WHERE id = ?",
+                            (net, li["id"]),
+                        )
                     conn.execute("UPDATE patient_indents SET status = 'Ready_To_Bill', return_confirmed_at = datetime('now', 'localtime') WHERE id = ?", (indent_id,))
-                    add_audit(conn, indent_id, "Supplier", "Ranchhodrai Medical Store", "RETURN_CONFIRMED", "Supplier confirmed returned stock received")
+                    add_audit(conn, indent_id, "Supplier", "Ranchhodrai Medical Store", "RETURN_CONFIRMED", "Supplier confirmed returned stock received & updated cumulative bill")
+                    conn.commit()
+                    return self._send_json({"indent": fetch_indent_full(conn, indent_id)})
+
+                if action == "add-to-bill":
+                    if indent["status"] == "Pending":
+                        return self._send_json({"error": "Issue the pending challan items before adding to bill"}, 400)
+                    missing_rate = [
+                        li["item_name_snapshot"]
+                        for li in indent["line_items"]
+                        if int(li.get("qty_issued") or 0) > 0 and max(0, int(li["qty_issued"]) - int(li["qty_returned"])) > 0 and (li.get("needs_supplier_naming") or li.get("rate_snapshot") is None)
+                    ]
+                    if missing_rate:
+                        return self._send_json({"error": f"Set Market Name & Rate first for: {', '.join(missing_rate)}"}, 400)
+                    for li in indent["line_items"]:
+                        net = max(0, int(li["qty_issued"]) - int(li["qty_returned"]))
+                        conn.execute(
+                            "UPDATE indent_line_items SET net_used = ?, added_to_bill = CASE WHEN qty_issued > 0 THEN 1 ELSE added_to_bill END WHERE id = ?",
+                            (net, li["id"]),
+                        )
+                    conn.execute("UPDATE patient_indents SET status = 'Ready_To_Bill' WHERE id = ?", (indent_id,))
+                    add_audit(conn, indent_id, "Supplier", "Ranchhodrai Medical Store", "ADDED_TO_BILL", "Approved issued challan items into cumulative bill (returns omitted)")
                     conn.commit()
                     return self._send_json({"indent": fetch_indent_full(conn, indent_id)})
 
                 if action == "close-bill":
+                    if indent["status"] != "Ready_To_Bill":
+                        return self._send_json({"error": "Approve & add to bill (Ready_To_Bill) before closing final bill"}, 400)
+                    missing_rate = [
+                        li["item_name_snapshot"]
+                        for li in indent["line_items"]
+                        if int(li.get("qty_issued") or 0) > 0 and max(0, int(li["qty_issued"]) - int(li["qty_returned"])) > 0 and (li.get("needs_supplier_naming") or li.get("rate_snapshot") is None)
+                    ]
+                    if missing_rate:
+                        return self._send_json({"error": f"Set Market Name & Rate first for: {', '.join(missing_rate)}"}, 400)
                     note = str(data.get("supplier_note", "Handed to supplier GST billing")).strip()
+                    for li in indent["line_items"]:
+                        net = max(0, int(li["qty_issued"]) - int(li["qty_returned"]))
+                        conn.execute(
+                            "UPDATE indent_line_items SET net_used = ?, added_to_bill = CASE WHEN qty_issued > 0 THEN 1 ELSE added_to_bill END WHERE id = ?",
+                            (net, li["id"]),
+                        )
                     conn.execute(
                         "UPDATE patient_indents SET status = 'Billed_Closed', supplier_note = ?, closed_at = datetime('now', 'localtime') WHERE id = ?",
                         (note, indent_id),
